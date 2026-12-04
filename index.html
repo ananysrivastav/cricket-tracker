@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cricket Live Odds Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          keyframes: {
+            alertFlash: {
+              '0%, 100%': { backgroundColor: 'rgba(16, 185, 129, 0.22)', borderColor: 'rgb(52, 211, 153)' },
+              '50%': { backgroundColor: 'rgba(245, 158, 11, 0.30)', borderColor: 'rgb(251, 191, 36)' },
+            },
+          },
+          animation: {
+            'alert-flash': 'alertFlash 0.85s ease-in-out infinite',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-5">
+      <div>
+        <div class="flex items-center gap-3">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-lg font-bold">
+            🏏
+          </span>
+          <h1 class="text-2xl font-bold tracking-tight text-white">Cricket Live Odds Tracker</h1>
+        </div>
+        <p class="mt-1 text-sm text-slate-400">
+          Track live decimal odds for a chosen match and auto-stop the instant your target is reached.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Remaining Credits Badge -->
+        <div class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs">
+          <span class="text-slate-400">API Credits Remaining:</span>
+          <span id="creditsRemaining" class="font-mono font-semibold text-amber-400">--</span>
+        </div>
+
+        <!-- Global Tracker State Badge -->
+        <div id="globalStatusBadge" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300">
+          <span id="globalStatusDot" class="h-2 w-2 rounded-full bg-slate-500"></span>
+          <span id="globalStatusText">IDLE</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Flashing Alert Banner (hidden until target reached) -->
+    <section id="alertBanner" class="hidden rounded-xl border-2 p-5 shadow-lg animate-alert-flash" role="alert">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center rounded-md bg-emerald-500 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-slate-950">
+              TARGET REACHED — STOPPED
+            </span>
+            <span class="text-xs font-medium text-amber-200">Zero further API credits being used</span>
+          </div>
+          <h2 id="alertBannerTitle" class="text-lg font-bold text-white">Target Odds Reached!</h2>
+          <p id="alertBannerDetails" class="text-sm text-slate-200"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="dismissAlertBtn"
+            type="button"
+            class="rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-600 px-4 py-2 text-sm font-semibold text-white transition"
+          >
+            Mute Chime &amp; Dismiss
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. API & Notification Setup Bar -->
+    <section class="rounded-xl border border-slate-800 bg-slate-900/80 p-5 shadow-sm">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-4">
+        <div>
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">
+            API &amp; Notification Setup
+          </h2>
+          <p class="text-xs text-slate-400">
+            Saved automatically in <code class="text-slate-300">localStorage</code>. Telegram fields are optional.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          <span id="settingsSavedIndicator" class="text-emerald-400 opacity-0 transition-opacity duration-300">
+            Saved to localStorage
+          </span>
+          <span id="notifPermissionBadge" class="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1 text-slate-300">
+            Notifications: Checking...
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-12 items-end">
+        <!-- The Odds API Key -->
+        <div class="md:col-span-4">
+          <label for="oddsApiKeyInput" class="block text-xs font-medium text-slate-300 mb-1.5">
+            The Odds API Key <span class="text-rose-400">*</span>
+          </label>
+          <div class="relative">
+            <input
+              id="oddsApiKeyInput"
+              type="password"
+              autocomplete="off"
+              placeholder="Enter The Odds API key"
+              class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 pr-14 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+            />
+            <button
+              type="button"
+              data-toggle-secret="oddsApiKeyInput"
+              class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-slate-400 hover:text-slate-200"
+            >
+              Show
+            </button>
+          </div>
+        </div>
+
+        <!-- Telegram Bot Token (Optional) -->
+        <div class="md:col-span-3">
+          <label for="telegramTokenInput" class="block text-xs font-medium text-slate-300 mb-1.5">
+            Telegram Bot Token <span class="text-slate-500">(optional)</span>
+          </label>
+          <div class="relative">
+            <input
+              id="telegramTokenInput"
+              type="password"
+              autocomplete="off"
+              placeholder="123456:ABC-DEF..."
+              class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 pr-14 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+            />
+            <button
+              type="button"
+              data-toggle-secret="telegramTokenInput"
+              class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-slate-400 hover:text-slate-200"
+            >
+              Show
+            </button>
+          </div>
+        </div>
+
+        <!-- Telegram Chat ID (Optional) -->
+        <div class="md:col-span-2">
+          <label for="telegramChatIdInput" class="block text-xs font-medium text-slate-300 mb-1.5">
+            Telegram Chat ID <span class="text-slate-500">(optional)</span>
+          </label>
+          <input
+            id="telegramChatIdInput"
+            type="text"
+            autocomplete="off"
+            placeholder="e.g. 987654321"
+            class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          />
+        </div>
+
+        <!-- Test Alert Button -->
+        <div class="md:col-span-3">
+          <button
+            id="testAlertBtn"
+            type="button"
+            class="w-full rounded-lg border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-3 py-2 text-sm font-semibold text-amber-300 transition focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+          >
+            Request Browser Permission &amp; Test Alert
+          </button>
+        </div>
+      </div>
+
+      <p id="setupFeedback" class="mt-3 hidden text-xs"></p>
+    </section>
+
+    <!-- Active Tracking Status Panel -->
+    <section id="trackerPanel" class="hidden rounded-xl border border-slate-800 bg-slate-900 p-5 shadow-sm">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="trackerStatePill" class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              TRACKING ACTIVE
+            </span>
+            <span id="trackerTournament" class="text-xs font-medium text-slate-400"></span>
+          </div>
+          <h3 id="trackerMatchTitle" class="text-lg font-bold text-white"></h3>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-300">
+            <span>Watching: <strong id="trackerWatchedTeam" class="text-emerald-400"></strong></span>
+            <span>Target Odds: <strong id="trackerTargetOdds" class="font-mono text-amber-300"></strong></span>
+            <span>Live Odds: <strong id="trackerLiveOdds" class="font-mono text-white"></strong></span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="text-left lg:text-right text-xs text-slate-400 space-y-1">
+            <div>Checks run: <span id="trackerPollCount" class="font-mono text-slate-200">0</span></div>
+            <div>Last check: <span id="trackerLastChecked" class="font-mono text-slate-200">--</span></div>
+            <div id="trackerCountdownRow">Next check in: <span id="trackerCountdown" class="font-mono text-emerald-400">20s</span></div>
+          </div>
+
+          <button
+            id="stopTrackingBtn"
+            type="button"
+            class="rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed px-4 py-2.5 text-sm font-semibold text-white transition shadow-sm"
+          >
+            Stop Tracking
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Load Matches & Search / Filter Controls -->
+    <section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          id="loadMatchesBtn"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-wait px-4 py-2.5 text-sm font-semibold text-white transition shadow-sm"
+        >
+          <svg id="loadMatchesSpinner" class="hidden h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          <span>Load Cricket Matches</span>
+        </button>
+
+        <span id="matchCountSummary" class="text-xs text-slate-400">
+          No matches loaded yet.
+        </span>
+      </div>
+
+      <!-- Search / Filter Box -->
+      <div class="relative w-full sm:w-80">
+        <input
+          id="teamSearchInput"
+          type="text"
+          placeholder="Search / filter by team name..."
+          class="w-full rounded-lg border border-slate-700 bg-slate-950 pl-9 pr-8 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+        />
+        <svg class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+        </svg>
+        <button
+          id="clearSearchBtn"
+          type="button"
+          title="Clear filter"
+          class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-white text-sm"
+        >
+          &times;
+        </button>
+      </div>
+    </section>
+
+    <!-- Status / Error Message Area for Matches -->
+    <div id="matchesMessage" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
+
+    <!-- 3. Match Selection Cards Grid -->
+    <section id="matchesGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div class="col-span-full rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-10 text-center">
+        <p class="text-sm text-slate-400">
+          Enter <strong class="text-slate-200">The Odds API Key</strong> above and click
+          <strong class="text-emerald-400">Load Cricket Matches</strong> to view live and upcoming cricket fixtures.
+        </p>
+      </div>
+    </section>
+
+    <!-- Activity Log -->
+    <section class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Activity Log</h2>
+        <button id="clearLogBtn" type="button" class="text-xs text-slate-500 hover:text-slate-300">
+          Clear Log
+        </button>
+      </div>
+      <div id="activityLog" class="max-h-40 overflow-y-auto space-y-1 font-mono text-xs text-slate-400">
+        <div class="text-slate-500">Ready. Waiting for user action.</div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'cricket_odds_tracker_settings_v1';
+      const POLL_INTERVAL_MS = 20000;
+      const ODDS_API_BASE = 'https://api.the-odds-api.com/v4';
+
+      // Application State
+      const state = {
+        matches: [],
+        activeSports: [],
+        creditsRemaining: null,
+        audioCtx: null,
+        alertChimeTimer: null,
+        tracking: {
+          status: 'IDLE', // 'IDLE' | 'TRACKING' | 'TARGET_REACHED' | 'STOPPED'
+          intervalId: null,
+          countdownId: null,
+          nextPollAt: null,
+          pollCount: 0,
+          match: null,
+          selection: 'team1', // 'team1' | 'team2' | 'either'
+          targetOdds: null,
+          latestOdds: { team1: null, team2: null },
+          lastCheckedAt: null,
+          inFlight: false,
+        },
+      };
+
+      // DOM Elements
+      const el = {
+        oddsApiKeyInput: document.getElementById('oddsApiKeyInput'),
+        telegramTokenInput: document.getElementById('telegramTokenInput'),
+        telegramChatIdInput: document.getElementById('telegramChatIdInput'),
+        settingsSavedIndicator: document.getElementById('settingsSavedIndicator'),
+        notifPermissionBadge: document.getElementById('notifPermissionBadge'),
+        testAlertBtn: document.getElementById('testAlertBtn'),
+        setupFeedback: document.getElementById('setupFeedback'),
+        creditsRemaining: document.getElementById('creditsRemaining'),
+        globalStatusBadge: document.getElementById('globalStatusBadge'),
+        globalStatusDot: document.getElementById('globalStatusDot'),
+        globalStatusText: document.getElementById('globalStatusText'),
+        alertBanner: document.getElementById('alertBanner'),
+        alertBannerTitle: document.getElementById('alertBannerTitle'),
+        alertBannerDetails: document.getElementById('alertBannerDetails'),
+        dismissAlertBtn: document.getElementById('dismissAlertBtn'),
+        trackerPanel: document.getElementById('trackerPanel'),
+        trackerStatePill: document.getElementById('trackerStatePill'),
+        trackerTournament: document.getElementById('trackerTournament'),
+        trackerMatchTitle: document.getElementById('trackerMatchTitle'),
+        trackerWatchedTeam: document.getElementById('trackerWatchedTeam'),
+        trackerTargetOdds: document.getElementById('trackerTargetOdds'),
+        trackerLiveOdds: document.getElementById('trackerLiveOdds'),
+        trackerPollCount: document.getElementById('trackerPollCount'),
+        trackerLastChecked: document.getElementById('trackerLastChecked'),
+        trackerCountdownRow: document.getElementById('trackerCountdownRow'),
+        trackerCountdown: document.getElementById('trackerCountdown'),
+        stopTrackingBtn: document.getElementById('stopTrackingBtn'),
+        loadMatchesBtn: document.getElementById('loadMatchesBtn'),
+        loadMatchesSpinner: document.getElementById('loadMatchesSpinner'),
+        matchCountSummary: document.getElementById('matchCountSummary'),
+        teamSearchInput: document.getElementById('teamSearchInput'),
+        clearSearchBtn: document.getElementById('clearSearchBtn'),
+        matchesMessage: document.getElementById('matchesMessage'),
+        matchesGrid: document.getElementById('matchesGrid'),
+        activityLog: document.getElementById('activityLog'),
+        clearLogBtn: document.getElementById('clearLogBtn'),
+      };
+
+      // ---------- Utilities ----------
+
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatLocalTime(isoString) {
+        if (!isoString) return 'TBA';
+        const d = new Date(isoString);
+        if (Number.isNaN(d.getTime())) return 'TBA';
+        return d.toLocaleString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+      }
+
+      function isMatchLive(isoString) {
+        if (!isoString) return false;
+        const t = new Date(isoString).getTime();
+        return !Number.isNaN(t) && t <= Date.now();
+      }
+
+      function addLog(message, level = 'info') {
+        const time = new Date().toLocaleTimeString();
+        const colorMap = {
+          info: 'text-slate-400',
+          success: 'text-emerald-400',
+          warn: 'text-amber-400',
+          error: 'text-rose-400',
+        };
+        const entry = document.createElement('div');
+        entry.className = colorMap[level] || 'text-slate-400';
+        entry.textContent = `[${time}] ${message}`;
+        if (el.activityLog.firstElementChild?.textContent === 'Ready. Waiting for user action.') {
+          el.activityLog.innerHTML = '';
+        }
+        el.activityLog.prepend(entry);
+        while (el.activityLog.children.length > 80) {
+          el.activityLog.removeChild(el.activityLog.lastElementChild);
+        }
+      }
+
+      function showSetupFeedback(text, isError = false) {
+        el.setupFeedback.textContent = text;
+        el.setupFeedback.className = `mt-3 text-xs ${isError ? 'text-rose-400' : 'text-emerald-400'}`;
+        el.setupFeedback.classList.remove('hidden');
+      }
+
+      function showMatchesMessage(text, variant = 'info') {
+        const styles = {
+          info: 'border-slate-700 bg-slate-900 text-slate-300',
+          warn: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
+          error: 'border-rose-500/40 bg-rose-500/10 text-rose-300',
+        };
+        el.matchesMessage.textContent = text;
+        el.matchesMessage.className = `rounded-xl border px-4 py-3 text-sm ${styles[variant] || styles.info}`;
+        el.matchesMessage.classList.remove('hidden');
+      }
+
+      function hideMatchesMessage() {
+        el.matchesMessage.classList.add('hidden');
+      }
+
+      function updateCreditsFromResponse(response) {
+        const remaining = response.headers.get('x-requests-remaining');
+        if (remaining !== null && remaining !== '') {
+          state.creditsRemaining = remaining;
+          el.creditsRemaining.textContent = remaining;
+        }
+      }
+
+      // ---------- Settings Persistence (localStorage) ----------
+
+      let savedFadeTimer = null;
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.apiKey === 'string') el.oddsApiKeyInput.value = parsed.apiKey;
+          if (typeof parsed.telegramBotToken === 'string') el.telegramTokenInput.value = parsed.telegramBotToken;
+          if (typeof parsed.telegramChatId === 'string') el.telegramChatIdInput.value = parsed.telegramChatId;
+        } catch (err) {
+          addLog(`Could not read saved settings: ${err.message}`, 'warn');
+        }
+      }
+
+      function saveSettings() {
+        const payload = {
+          apiKey: el.oddsApiKeyInput.value.trim(),
+          telegramBotToken: el.telegramTokenInput.value.trim(),
+          telegramChatId: el.telegramChatIdInput.value.trim(),
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          el.settingsSavedIndicator.classList.remove('opacity-0');
+          clearTimeout(savedFadeTimer);
+          savedFadeTimer = setTimeout(() => {
+            el.settingsSavedIndicator.classList.add('opacity-0');
+          }, 1500);
+        } catch (err) {
+          addLog(`Could not save settings: ${err.message}`, 'warn');
+        }
+      }
+
+      function getCredentials() {
+        return {
+          apiKey: el.oddsApiKeyInput.value.trim(),
+          telegramBotToken: el.telegramTokenInput.value.trim(),
+          telegramChatId: el.telegramChatIdInput.value.trim(),
+        };
+      }
+
+      // ---------- Web Audio API Loud Alarm Chime ----------
+
+      function ensureAudioContext() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!state.audioCtx) {
+          state.audioCtx = new AudioCtx();
+        }
+        if (state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume().catch(() => {});
+        }
+        return state.audioCtx;
+      }
+
+      function playAlarmChimeOnce() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        // Loud attention-grabbing multi-tone alarm chime
+        const notes = [
+          { freq: 880, start: 0.00, dur: 0.16 },
+          { freq: 1174.66, start: 0.18, dur: 0.16 },
+          { freq: 1567.98, start: 0.36, dur: 0.28 },
+          { freq: 1174.66, start: 0.68, dur: 0.15 },
+          { freq: 1567.98, start: 0.85, dur: 0.35 },
+        ];
+
+        const now = ctx.currentTime;
+        for (const n of notes) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+          // High gain with clean attack/release to avoid clipping clicks
+          gain.gain.setValueAtTime(0.0001, now + n.start);
+          gain.gain.exponentialRampToValueAtTime(0.55, now + n.start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.02);
+        }
+      }
+
+      function startRepeatedAlarmChime() {
+        stopRepeatedAlarmChime();
+        playAlarmChimeOnce();
+        let repeats = 0;
+        state.alertChimeTimer = setInterval(() => {
+          repeats += 1;
+          if (repeats >= 8) {
+            stopRepeatedAlarmChime();
+            return;
+          }
+          playAlarmChimeOnce();
+        }, 1800);
+      }
+
+      function stopRepeatedAlarmChime() {
+        if (state.alertChimeTimer !== null) {
+          clearInterval(state.alertChimeTimer);
+          state.alertChimeTimer = null;
+        }
+      }
+
+      // ---------- Browser Notification & Telegram ----------
+
+      function updatePermissionBadge() {
+        if (!('Notification' in window)) {
+          el.notifPermissionBadge.textContent = 'Notifications: Unsupported';
+          el.notifPermissionBadge.className = 'rounded-md border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-rose-300';
+          return;
+        }
+        const perm = Notification.permission;
+        if (perm === 'granted') {
+          el.notifPermissionBadge.textContent = 'Notifications: Allowed';
+          el.notifPermissionBadge.className = 'rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-emerald-300';
+        } else if (perm === 'denied') {
+          el.notifPermissionBadge.textContent = 'Notifications: Blocked';
+          el.notifPermissionBadge.className = 'rounded-md border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-rose-300';
+        } else {
+          el.notifPermissionBadge.textContent = 'Notifications: Not Requested';
+          el.notifPermissionBadge.className = 'rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-amber-300';
+        }
+      }
+
+      function fireBrowserNotification(title, body) {
+        if (!('Notification' in window)) {
+          addLog('Browser Notification API is not supported in this browser.', 'warn');
+          return false;
+        }
+        if (Notification.permission !== 'granted') {
+          addLog(`Browser notification skipped (permission: ${Notification.permission}).`, 'warn');
+          return false;
+        }
+        try {
+          const notif = new Notification(title, {
+            body,
+            requireInteraction: true,
+          });
+          notif.onclick = () => {
+            window.focus();
+            notif.close();
+          };
+          return true;
+        } catch (err) {
+          addLog(`Notification error: ${err.message}`, 'warn');
+          return false;
+        }
+      }
+
+      async function sendTelegramMessage(text) {
+        const { telegramBotToken, telegramChatId } = getCredentials();
+        if (!telegramBotToken || !telegramChatId) {
+          return { skipped: true };
+        }
+        const url = `https://api.telegram.org/bot${telegramBotToken}/sendMessage`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: telegramChatId,
+            text,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.description || `Telegram HTTP ${res.status}`);
+        }
+        return { ok: true };
+      }
+
+      async function handleTestAlert() {
+        ensureAudioContext();
+        playAlarmChimeOnce();
+
+        let permResult = 'unsupported';
+        if ('Notification' in window) {
+          try {
+            permResult = await Notification.requestPermission();
+          } catch (err) {
+            permResult = Notification.permission;
+          }
+        }
+        updatePermissionBadge();
+
+        const desktopFired = fireBrowserNotification(
+          'Cricket Tracker — Test Alert',
+          'Browser notifications & alarm chime are working! You are ready to track target odds.'
+        );
+
+        const { telegramBotToken, telegramChatId } = getCredentials();
+        let telegramStatus = 'Telegram skipped (credentials blank)';
+
+        if (telegramBotToken && telegramChatId) {
+          try {
+            await sendTelegramMessage(
+              '🏏 Cricket Odds Tracker — Test Alert\nYour Telegram alert integration is configured and working!'
+            );
+            telegramStatus = 'Telegram test message sent';
+            addLog('Test alert: Audio chime played, Telegram message sent.', 'success');
+          } catch (err) {
+            telegramStatus = `Telegram failed (${err.message})`;
+            addLog(`Test alert Telegram error: ${err.message}`, 'error');
+            showSetupFeedback(
+              `Audio chime played. Notification permission: ${permResult}. ${telegramStatus}.`,
+              true
+            );
+            return;
+          }
+        } else if (telegramBotToken || telegramChatId) {
+          telegramStatus = 'Telegram skipped (enter both Bot Token and Chat ID)';
+        }
+
+        addLog(
+          `Test alert triggered (Notification: ${desktopFired ? 'sent' : permResult}, ${telegramStatus}).`,
+          'success'
+        );
+        showSetupFeedback(
+          `Audio chime played. Desktop notification: ${desktopFired ? 'sent' : permResult}. ${telegramStatus}.`,
+          false
+        );
+      }
+
+      // ---------- Odds Parsing ----------
+
+      function extractBestH2HOdds(match) {
+        const result = {
+          team1: null,
+          team1Bookmaker: '',
+          team2: null,
+          team2Bookmaker: '',
+        };
+
+        if (!match || !Array.isArray(match.bookmakers)) return result;
+
+        for (const bookmaker of match.bookmakers) {
+          const h2hMarket = Array.isArray(bookmaker.markets)
+            ? bookmaker.markets.find((m) => m.key === 'h2h')
+            : null;
+          if (!h2hMarket || !Array.isArray(h2hMarket.outcomes)) continue;
+
+          for (const outcome of h2hMarket.outcomes) {
+            const price = Number(outcome.price);
+            if (!Number.isFinite(price)) continue;
+
+            if (outcome.name === match.home_team) {
+              if (result.team1 === null || price > result.team1) {
+                result.team1 = price;
+                result.team1Bookmaker = bookmaker.title || bookmaker.key || '';
+              }
+            } else if (outcome.name === match.away_team) {
+              if (result.team2 === null || price > result.team2) {
+                result.team2 = price;
+                result.team2Bookmaker = bookmaker.title || bookmaker.key || '';
+              }
+            }
+          }
+        }
+
+        return result;
+      }
+
+      function formatOdds(odds) {
+        return odds !== null && Number.isFinite(odds) ? odds.toFixed(2) : 'N/A';
+      }
+
+      // ---------- Load Cricket Matches ----------
+
+      async function loadCricketMatches() {
+        ensureAudioContext();
+        const { apiKey } = getCredentials();
+        if (!apiKey) {
+          showMatchesMessage('Please enter your The Odds API Key in the setup bar first.', 'error');
+          el.oddsApiKeyInput.focus();
+          return;
+        }
+
+        el.loadMatchesBtn.disabled = true;
+        el.loadMatchesSpinner.classList.remove('hidden');
+        hideMatchesMessage();
+        addLog('Fetching active sports list (0 credits)...', 'info');
+
+        try {
+          const sportsUrl = `${ODDS_API_BASE}/sports/?apiKey=${encodeURIComponent(apiKey)}`;
+          const sportsRes = await fetch(sportsUrl);
+          updateCreditsFromResponse(sportsRes);
+
+          if (!sportsRes.ok) {
+            const errBody = await sportsRes.json().catch(() => ({}));
+            throw new Error(errBody.message || `Sports API returned HTTP ${sportsRes.status}`);
+          }
+
+          const sportsList = await sportsRes.json();
+          const cricketSports = Array.isArray(sportsList)
+            ? sportsList.filter(
+                (s) => typeof s.key === 'string' && s.key.startsWith('cricket_') && s.active !== false
+              )
+            : [];
+
+          state.activeSports = cricketSports;
+
+          if (cricketSports.length === 0) {
+            state.matches = [];
+            renderMatches();
+            showMatchesMessage('No active cricket_* tournaments are currently listed by The Odds API.', 'warn');
+            addLog('0 active cricket_* sport keys found.', 'warn');
+            return;
+          }
+
+          addLog(
+            `Found ${cricketSports.length} active cricket tournament(s): ${cricketSports.map((s) => s.key).join(', ')}. Fetching odds...`,
+            'info'
+          );
+
+          const allMatches = [];
+          const fetchErrors = [];
+
+          // Fetch odds for each active cricket sport key
+          for (const sport of cricketSports) {
+            const oddsUrl = `${ODDS_API_BASE}/sports/${encodeURIComponent(sport.key)}/odds/?regions=uk&markets=h2h&oddsFormat=decimal&apiKey=${encodeURIComponent(apiKey)}`;
+            const oddsRes = await fetch(oddsUrl);
+            updateCreditsFromResponse(oddsRes);
+
+            if (!oddsRes.ok) {
+              const errBody = await oddsRes.json().catch(() => ({}));
+              fetchErrors.push(`${sport.title || sport.key}: ${errBody.message || oddsRes.status}`);
+              continue;
+            }
+
+            const events = await oddsRes.json();
+            if (Array.isArray(events)) {
+              for (const ev of events) {
+                allMatches.push({
+                  ...ev,
+                  sport_title: ev.sport_title || sport.title || sport.key,
+                });
+              }
+            }
+          }
+
+          // Sort by commence_time ascending
+          allMatches.sort((a, b) => new Date(a.commence_time) - new Date(b.commence_time));
+          state.matches = allMatches;
+          renderMatches();
+
+          if (allMatches.length === 0) {
+            showMatchesMessage(
+              fetchErrors.length
+                ? `Could not load odds: ${fetchErrors.join('; ')}`
+                : 'Active cricket tournaments were found, but no live or upcoming matches have UK h2h odds right now.',
+              fetchErrors.length ? 'error' : 'warn'
+            );
+          } else if (fetchErrors.length > 0) {
+            showMatchesMessage(`Loaded ${allMatches.length} match(es), with some warnings: ${fetchErrors.join('; ')}`, 'warn');
+          }
+
+          addLog(`Loaded ${allMatches.length} cricket match(es) across ${cricketSports.length} tournament(s).`, 'success');
+        } catch (err) {
+          showMatchesMessage(`Failed to load cricket matches: ${err.message}`, 'error');
+          addLog(`Load error: ${err.message}`, 'error');
+        } finally {
+          el.loadMatchesBtn.disabled = false;
+          el.loadMatchesSpinner.classList.add('hidden');
+        }
+      }
+
+      // ---------- Render Match Cards ----------
+
+      function getFilteredMatches() {
+        const query = el.teamSearchInput.value.trim().toLowerCase();
+        if (!query) return state.matches;
+        return state.matches.filter((m) => {
+          const home = (m.home_team || '').toLowerCase();
+          const away = (m.away_team || '').toLowerCase();
+          return home.includes(query) || away.includes(query);
+        });
+      }
+
+      function renderMatches() {
+        const total = state.matches.length;
+        const filtered = getFilteredMatches();
+
+        el.clearSearchBtn.classList.toggle('hidden', el.teamSearchInput.value.length === 0);
+
+        if (total === 0) {
+          el.matchCountSummary.textContent = '0 matches loaded.';
+          el.matchesGrid.innerHTML = `
+            <div class="col-span-full rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-10 text-center">
+              <p class="text-sm text-slate-400">
+                No cricket matches to display. Click <strong class="text-emerald-400">Load Cricket Matches</strong> to fetch live &amp; upcoming fixtures.
+              </p>
+            </div>`;
+          return;
+        }
+
+        el.matchCountSummary.textContent =
+          filtered.length === total
+            ? `Showing ${total} match(es)`
+            : `Showing ${filtered.length} of ${total} match(es)`;
+
+        if (filtered.length === 0) {
+          el.matchesGrid.innerHTML = `
+            <div class="col-span-full rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-10 text-center">
+              <p class="text-sm text-slate-400">
+                No matches match "<strong class="text-white">${escapeHtml(el.teamSearchInput.value.trim())}</strong>".
+              </p>
+            </div>`;
+          return;
+        }
+
+        el.matchesGrid.innerHTML = '';
+
+        for (const match of filtered) {
+          const best = extractBestH2HOdds(match);
+          const live = isMatchLive(match.commence_time);
+          const isBeingTracked =
+            state.tracking.status === 'TRACKING' && state.tracking.match?.id === match.id;
+
+          const card = document.createElement('article');
+          card.dataset.matchId = match.id;
+          card.className = `flex flex-col justify-between rounded-xl border p-5 transition shadow-sm ${
+            isBeingTracked
+              ? 'border-emerald-500/70 bg-slate-900 ring-1 ring-emerald-500/40'
+              : 'border-slate-800 bg-slate-900/90 hover:border-slate-700'
+          }`;
+
+          card.innerHTML = `
+            <div class="space-y-4">
+              <!-- Top metadata: Tournament & Start Time -->
+              <div class="flex items-start justify-between gap-2">
+                <span class="inline-flex items-center rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-medium text-slate-300">
+                  ${escapeHtml(match.sport_title || match.sport_key)}
+                </span>
+                <span class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium ${
+                  live
+                    ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                    : 'bg-slate-800 text-slate-300 border border-slate-700'
+                }">
+                  ${live ? '<span class="h-1.5 w-1.5 rounded-full bg-rose-400 animate-pulse"></span>LIVE / Started' : escapeHtml(formatLocalTime(match.commence_time))}
+                </span>
+              </div>
+
+              <!-- Teams & Best Decimal Odds -->
+              <div class="space-y-2.5 rounded-lg border border-slate-800/80 bg-slate-950/70 p-3.5">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-500">Team 1</div>
+                    <div class="truncate text-sm font-semibold text-white" title="${escapeHtml(match.home_team)}">
+                      ${escapeHtml(match.home_team)}
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="font-mono text-base font-bold ${best.team1 !== null ? 'text-emerald-400' : 'text-slate-500'}">
+                      ${formatOdds(best.team1)}
+                    </div>
+                    <div class="text-[10px] text-slate-500">${escapeHtml(best.team1Bookmaker || 'No h2h odds')}</div>
+                  </div>
+                </div>
+
+                <div class="border-t border-slate-800/80"></div>
+
+                <div class="flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-500">Team 2</div>
+                    <div class="truncate text-sm font-semibold text-white" title="${escapeHtml(match.away_team)}">
+                      ${escapeHtml(match.away_team)}
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="font-mono text-base font-bold ${best.team2 !== null ? 'text-emerald-400' : 'text-slate-500'}">
+                      ${formatOdds(best.team2)}
+                    </div>
+                    <div class="text-[10px] text-slate-500">${escapeHtml(best.team2Bookmaker || 'No h2h odds')}</div>
+                  </div>
+                </div>
+              </div>
+
+              ${live ? `<div class="text-xs text-slate-500">Start time: ${escapeHtml(formatLocalTime(match.commence_time))}</div>` : ''}
+            </div>
+
+            <!-- Tracking Controls Inside Card -->
+            <div class="mt-4 pt-4 border-t border-slate-800 space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Watch Team</label>
+                <select class="team-select w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                  <option value="team1">Team 1 (${escapeHtml(match.home_team)})</option>
+                  <option value="team2">Team 2 (${escapeHtml(match.away_team)})</option>
+                  <option value="either">Either Team</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Target Odds (Decimal)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="1.01"
+                  value=""
+                  placeholder="Enter target odds"
+                  class="target-odds-input w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-mono text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                />
+                <p class="card-validation-error hidden mt-1 text-xs text-rose-400"></p>
+              </div>
+
+              <button
+                type="button"
+                ${isBeingTracked ? 'disabled' : ''}
+                class="start-tracking-btn w-full rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
+                  isBeingTracked
+                    ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 cursor-default'
+                    : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm'
+                }"
+              >
+                ${isBeingTracked ? 'Currently Tracking...' : 'Start Tracking'}
+              </button>
+            </div>
+          `;
+
+          const startBtn = card.querySelector('.start-tracking-btn');
+          const selectEl = card.querySelector('.team-select');
+          const targetInput = card.querySelector('.target-odds-input');
+          const errorEl = card.querySelector('.card-validation-error');
+
+          if (isBeingTracked) {
+            selectEl.value = state.tracking.selection;
+            if (state.tracking.targetOdds !== null) {
+              targetInput.value = String(state.tracking.targetOdds);
+            }
+          }
+
+          targetInput.addEventListener('input', () => {
+            errorEl.classList.add('hidden');
+          });
+
+          startBtn.addEventListener('click', () => {
+            const rawVal = targetInput.value.trim();
+            const parsedTarget = Number(rawVal);
+
+            if (rawVal === '' || !Number.isFinite(parsedTarget) || parsedTarget <= 1.0) {
+              errorEl.textContent = 'Please enter a valid target odds number greater than 1.0 (e.g. 1.85).';
+              errorEl.classList.remove('hidden');
+              targetInput.focus();
+              return;
+            }
+
+            errorEl.classList.add('hidden');
+            startTracking(match, selectEl.value, parsedTarget);
+          });
+
+          el.matchesGrid.appendChild(card);
+        }
+      }
+
+      // ---------- Tracking Loop & Auto-Stop ----------
+
+      function clearPollingTimers() {
+        if (state.tracking.intervalId !== null) {
+          clearInterval(state.tracking.intervalId);
+          state.tracking.intervalId = null;
+        }
+        if (state.tracking.countdownId !== null) {
+          clearInterval(state.tracking.countdownId);
+          state.tracking.countdownId = null;
+        }
+      }
+
+      function formatWatchedLabel(match, selection) {
+        if (!match) return '--';
+        if (selection === 'team1') return `${match.home_team} (Team 1)`;
+        if (selection === 'team2') return `${match.away_team} (Team 2)`;
+        return `Either Team (${match.home_team} or ${match.away_team})`;
+      }
+
+      function formatLiveOddsForTracker(match, selection, latestOdds) {
+        if (!match) return '--';
+        if (selection === 'team1') return formatOdds(latestOdds.team1);
+        if (selection === 'team2') return formatOdds(latestOdds.team2);
+        return `${match.home_team}: ${formatOdds(latestOdds.team1)} | ${match.away_team}: ${formatOdds(latestOdds.team2)}`;
+      }
+
+      function updateStatusUI() {
+        const t = state.tracking;
+
+        // Global badge
+        const badgeStyles = {
+          IDLE: {
+            dot: 'bg-slate-500',
+            text: 'IDLE',
+            cls: 'border-slate-700 bg-slate-900 text-slate-300',
+          },
+          TRACKING: {
+            dot: 'bg-emerald-400 animate-pulse',
+            text: 'TRACKING (20s LOOP)',
+            cls: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300',
+          },
+          TARGET_REACHED: {
+            dot: 'bg-amber-400',
+            text: 'TARGET REACHED — STOPPED',
+            cls: 'border-amber-500/50 bg-amber-500/15 text-amber-300',
+          },
+          STOPPED: {
+            dot: 'bg-slate-400',
+            text: 'STOPPED',
+            cls: 'border-slate-700 bg-slate-900 text-slate-300',
+          },
+        };
+
+        const b = badgeStyles[t.status] || badgeStyles.IDLE;
+        el.globalStatusBadge.className = `inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold ${b.cls}`;
+        el.globalStatusDot.className = `h-2 w-2 rounded-full ${b.dot}`;
+        el.globalStatusText.textContent = b.text;
+
+        if (!t.match) {
+          el.trackerPanel.classList.add('hidden');
+          return;
+        }
+
+        el.trackerPanel.classList.remove('hidden');
+        el.trackerTournament.textContent = t.match.sport_title || t.match.sport_key;
+        el.trackerMatchTitle.textContent = `${t.match.home_team} vs ${t.match.away_team}`;
+        el.trackerWatchedTeam.textContent = formatWatchedLabel(t.match, t.selection);
+        el.trackerTargetOdds.textContent = `<= ${t.targetOdds.toFixed(2)}`;
+        el.trackerLiveOdds.textContent = formatLiveOddsForTracker(t.match, t.selection, t.latestOdds);
+        el.trackerPollCount.textContent = String(t.pollCount);
+        el.trackerLastChecked.textContent = t.lastCheckedAt || '--';
+
+        if (t.status === 'TRACKING') {
+          el.trackerStatePill.textContent = 'TRACKING ACTIVE';
+          el.trackerStatePill.className = 'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          el.trackerCountdownRow.classList.remove('hidden');
+          el.stopTrackingBtn.disabled = false;
+        } else if (t.status === 'TARGET_REACHED') {
+          el.trackerStatePill.textContent = 'TARGET REACHED — STOPPED';
+          el.trackerStatePill.className = 'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold uppercase tracking-wide bg-amber-500/20 text-amber-300 border border-amber-500/50';
+          el.trackerCountdownRow.classList.add('hidden');
+          el.stopTrackingBtn.disabled = true;
+        } else {
+          el.trackerStatePill.textContent = 'STOPPED';
+          el.trackerStatePill.className = 'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold uppercase tracking-wide bg-slate-800 text-slate-300 border border-slate-700';
+          el.trackerCountdownRow.classList.add('hidden');
+          el.stopTrackingBtn.disabled = true;
+        }
+      }
+
+      function updateCountdownDisplay() {
+        if (state.tracking.status !== 'TRACKING' || !state.tracking.nextPollAt) return;
+        const secs = Math.max(0, Math.ceil((state.tracking.nextPollAt - Date.now()) / 1000));
+        el.trackerCountdown.textContent = `${secs}s`;
+      }
+
+      function evaluateTargetReached(match, selection, targetOdds, latestOdds) {
+        if (selection === 'team1') {
+          if (latestOdds.team1 !== null && latestOdds.team1 <= targetOdds) {
+            return { teamName: match.home_team, liveOdds: latestOdds.team1 };
+          }
+          return null;
+        }
+
+        if (selection === 'team2') {
+          if (latestOdds.team2 !== null && latestOdds.team2 <= targetOdds) {
+            return { teamName: match.away_team, liveOdds: latestOdds.team2 };
+          }
+          return null;
+        }
+
+        // 'either'
+        const hits = [];
+        if (latestOdds.team1 !== null && latestOdds.team1 <= targetOdds) {
+          hits.push({ teamName: match.home_team, liveOdds: latestOdds.team1 });
+        }
+        if (latestOdds.team2 !== null && latestOdds.team2 <= targetOdds) {
+          hits.push({ teamName: match.away_team, liveOdds: latestOdds.team2 });
+        }
+        if (hits.length === 0) return null;
+        if (hits.length === 1) return hits[0];
+        // Both reached target simultaneously: pick the lower (shorter) odds or combine names
+        return {
+          teamName: `${hits[0].teamName} & ${hits[1].teamName}`,
+          liveOdds: Math.min(hits[0].liveOdds, hits[1].liveOdds),
+        };
+      }
+
+      async function handleTargetReached(hit) {
+        // 1. Immediately stop polling loop first so zero further API credits can be used
+        clearPollingTimers();
+        state.tracking.status = 'TARGET_REACHED';
+        updateStatusUI();
+        renderMatches();
+
+        const match = state.tracking.match;
+        const matchName = `${match.home_team} vs ${match.away_team}`;
+        const targetStr = state.tracking.targetOdds.toFixed(2);
+        const liveStr = hit.liveOdds.toFixed(2);
+
+        addLog(
+          `TARGET REACHED — STOPPED! ${hit.teamName} in "${matchName}" hit ${liveStr} (target <= ${targetStr}). Polling stopped.`,
+          'success'
+        );
+
+        // 2. Show flashing alert banner on screen + repeated Web Audio API chime
+        el.alertBannerTitle.textContent = `${matchName} — ${hit.teamName}`;
+        el.alertBannerDetails.textContent = `Target Odds: ${targetStr} | Live Odds: ${liveStr} — Polling loop has stopped automatically.`;
+        el.alertBanner.classList.remove('hidden');
+        startRepeatedAlarmChime();
+
+        // 3. Fire native Windows browser Notification pop-up
+        fireBrowserNotification(
+          `Target Odds Reached: ${hit.teamName}`,
+          `Match: ${matchName}\nTeam: ${hit.teamName}\nTarget Odds: ${targetStr}\nLive Odds: ${liveStr}\nTracker status: TARGET REACHED — STOPPED`
+        );
+
+        // 4. Send Telegram message if credentials were entered
+        const { telegramBotToken, telegramChatId } = getCredentials();
+        if (telegramBotToken && telegramChatId) {
+          const tgMessage = [
+            '🚨 CRICKET TARGET ODDS REACHED — STOPPED',
+            `Match: ${matchName}`,
+            `Tournament: ${match.sport_title || match.sport_key}`,
+            `Team: ${hit.teamName}`,
+            `Target Odds: ${targetStr}`,
+            `Live Odds: ${liveStr}`,
+          ].join('\n');
+
+          try {
+            await sendTelegramMessage(tgMessage);
+            addLog('Telegram target alert sent successfully.', 'success');
+          } catch (err) {
+            addLog(`Failed to send Telegram target alert: ${err.message}`, 'error');
+          }
+        }
+      }
+
+      async function pollTrackedMatch() {
+        const t = state.tracking;
+        if (t.status !== 'TRACKING' || !t.match || t.inFlight) return;
+
+        const { apiKey } = getCredentials();
+        if (!apiKey) {
+          addLog('Missing API key during poll. Stopping tracker.', 'error');
+          stopTracking('Stopped (missing API key)');
+          return;
+        }
+
+        t.inFlight = true;
+        t.nextPollAt = Date.now() + POLL_INTERVAL_MS;
+        updateCountdownDisplay();
+
+        try {
+          const url = `${ODDS_API_BASE}/sports/${encodeURIComponent(t.match.sport_key)}/odds/?regions=uk&markets=h2h&oddsFormat=decimal&eventIds=${encodeURIComponent(t.match.id)}&apiKey=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url);
+          updateCreditsFromResponse(res);
+
+          if (!res.ok) {
+            const errBody = await res.json().catch(() => ({}));
+            throw new Error(errBody.message || `HTTP ${res.status}`);
+          }
+
+          const events = await res.json();
+          t.pollCount += 1;
+          t.lastCheckedAt = new Date().toLocaleTimeString();
+
+          if (!Array.isArray(events) || events.length === 0) {
+            addLog(`Poll #${t.pollCount}: Match returned no active odds yet (eventIds=${t.match.id}).`, 'warn');
+            updateStatusUI();
+            return;
+          }
+
+          const updatedMatch = events[0];
+          const best = extractBestH2HOdds(updatedMatch);
+          t.latestOdds = { team1: best.team1, team2: best.team2 };
+
+          // Also keep match card cache fresh
+          const idx = state.matches.findIndex((m) => m.id === updatedMatch.id);
+          if (idx !== -1) {
+            state.matches[idx] = {
+              ...state.matches[idx],
+              ...updatedMatch,
+              sport_title: updatedMatch.sport_title || state.matches[idx].sport_title,
+            };
+          }
+
+          addLog(
+            `Poll #${t.pollCount} (${updatedMatch.home_team} ${formatOdds(best.team1)} vs ${updatedMatch.away_team} ${formatOdds(best.team2)})`,
+            'info'
+          );
+
+          const hit = evaluateTargetReached(updatedMatch, t.selection, t.targetOdds, t.latestOdds);
+          if (hit) {
+            await handleTargetReached(hit);
+          } else {
+            updateStatusUI();
+          }
+        } catch (err) {
+          t.pollCount += 1;
+          t.lastCheckedAt = new Date().toLocaleTimeString();
+          addLog(`Poll #${t.pollCount} error: ${err.message}`, 'error');
+          updateStatusUI();
+        } finally {
+          t.inFlight = false;
+        }
+      }
+
+      function startTracking(match, selection, targetOdds) {
+        ensureAudioContext();
+
+        // Dismiss any previous banner/chime and stop any existing loop
+        el.alertBanner.classList.add('hidden');
+        stopRepeatedAlarmChime();
+        clearPollingTimers();
+
+        const { apiKey } = getCredentials();
+        if (!apiKey) {
+          showMatchesMessage('Please enter your The Odds API Key before starting tracking.', 'error');
+          el.oddsApiKeyInput.focus();
+          return;
+        }
+
+        const initialBest = extractBestH2HOdds(match);
+
+        state.tracking = {
+          status: 'TRACKING',
+          intervalId: null,
+          countdownId: null,
+          nextPollAt: Date.now() + POLL_INTERVAL_MS,
+          pollCount: 0,
+          match,
+          selection,
+          targetOdds,
+          latestOdds: { team1: initialBest.team1, team2: initialBest.team2 },
+          lastCheckedAt: 'Checking now...',
+          inFlight: false,
+        };
+
+        addLog(
+          `Started tracking "${match.home_team} vs ${match.away_team}" | Watching: ${formatWatchedLabel(match, selection)} | Target <= ${targetOdds.toFixed(2)} (20s loop).`,
+          'info'
+        );
+
+        updateStatusUI();
+        renderMatches();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        // Start 20-second polling interval and countdown display, plus immediate first check
+        state.tracking.intervalId = setInterval(pollTrackedMatch, POLL_INTERVAL_MS);
+        state.tracking.countdownId = setInterval(updateCountdownDisplay, 1000);
+        pollTrackedMatch();
+      }
+
+      function stopTracking(reason = 'Stopped manually by user') {
+        clearPollingTimers();
+        stopRepeatedAlarmChime();
+        if (state.tracking.status === 'TRACKING') {
+          state.tracking.status = 'STOPPED';
+          addLog(`Tracking stopped: ${reason}. Zero further API credits will be used.`, 'warn');
+        }
+        updateStatusUI();
+        renderMatches();
+      }
+
+      // ---------- Event Listeners ----------
+
+      // Auto-save settings on input
+      [el.oddsApiKeyInput, el.telegramTokenInput, el.telegramChatIdInput].forEach((input) => {
+        input.addEventListener('input', saveSettings);
+      });
+
+      // Secret Show/Hide toggles
+      document.querySelectorAll('[data-toggle-secret]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-toggle-secret');
+          const input = document.getElementById(targetId);
+          if (!input) return;
+          const isPassword = input.type === 'password';
+          input.type = isPassword ? 'text' : 'password';
+          btn.textContent = isPassword ? 'Hide' : 'Show';
+        });
+      });
+
+      el.testAlertBtn.addEventListener('click', handleTestAlert);
+      el.loadMatchesBtn.addEventListener('click', loadCricketMatches);
+      el.stopTrackingBtn.addEventListener('click', () => stopTracking('Stopped manually by user'));
+
+      el.dismissAlertBtn.addEventListener('click', () => {
+        stopRepeatedAlarmChime();
+        el.alertBanner.classList.add('hidden');
+      });
+
+      el.teamSearchInput.addEventListener('input', renderMatches);
+      el.clearSearchBtn.addEventListener('click', () => {
+        el.teamSearchInput.value = '';
+        renderMatches();
+        el.teamSearchInput.focus();
+      });
+
+      el.clearLogBtn.addEventListener('click', () => {
+        el.activityLog.innerHTML = '<div class="text-slate-500">Log cleared.</div>';
+      });
+
+      // Clean up on page unload
+      window.addEventListener('beforeunload', () => {
+        clearPollingTimers();
+        stopRepeatedAlarmChime();
+      });
+
+      // Initialize
+      loadSettings();
+      updatePermissionBadge();
+      updateStatusUI();
+    })();
+  </script>
+</body>
+</html>
