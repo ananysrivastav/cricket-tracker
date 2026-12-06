@@ -988,7 +988,7 @@
       const SPORTAPI7_BASE = `https://${SPORTAPI7_HOST}/api/v1`;
       const ODDS_API_BASE = 'https://api.the-odds-api.com/v4';
       const EDGE_TTS_CDN_URL = 'https://cdn.jsdelivr.net/npm/edge-tts-universal/dist/browser.js';
-      const EDGE_TTS_TIMEOUT_MS = 2500;
+      const EDGE_TTS_TIMEOUT_MS = 6500;
       const TTS_SAFETY_FALLBACK_MS = 45000;
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       const DEFAULT_VOICE_PERSONA = 'en-GB-RyanNeural';
@@ -1051,6 +1051,7 @@
           currentAudio: null,
           currentAudioUrl: null,
           edgeTtsModule: null,
+          cachedVoices: [],
           selectedVoice: null,
         },
         gemini: {
@@ -1613,27 +1614,32 @@
 
       // ---------- Free British Neural TTS (Edge TTS + Browser Fallback) & Live Call HUD ----------
 
+      const MALE_VOICE_PRIORITY_REGEX = /google uk english male|ryan|daniel|george|oliver|arthur|david|ravi|prabhat|male/i;
+      const FEMALE_VOICE_REJECT_REGEX = /female|zira|hazel|susan|heera|kalpana|samantha|victoria|karen|moira|tessa|fiona/i;
+
+      function cacheAndGetBrowserVoices() {
+        if (!('speechSynthesis' in window)) return [];
+        const liveVoices = window.speechSynthesis.getVoices() || [];
+        if (liveVoices.length > 0) {
+          state.voice.cachedVoices = liveVoices;
+        }
+        return state.voice.cachedVoices;
+      }
+
       function resolveShakuniBrowserVoice() {
-        if (!('speechSynthesis' in window)) return null;
-        const voices = window.speechSynthesis.getVoices() || [];
+        const voices = cacheAndGetBrowserVoices();
         if (voices.length === 0) return null;
 
-        const preferredNames = [
-          'microsoft ryan online',
-          'google uk english male',
-          'daniel',
-          'microsoft ryan',
-          'microsoft george',
-          'arthur',
-          'oliver',
-        ];
-        for (const name of preferredNames) {
-          const found = voices.find((v) => v.name.toLowerCase().includes(name));
-          if (found) return found;
-        }
-        const gbVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en-gb'));
+        const nonFemaleVoices = voices.filter((v) => !FEMALE_VOICE_REJECT_REGEX.test(String(v?.name || '')));
+
+        const namedMale = nonFemaleVoices.find((v) => MALE_VOICE_PRIORITY_REGEX.test(String(v?.name || '')));
+        if (namedMale) return namedMale;
+
+        const gbVoice = nonFemaleVoices.find((v) => v?.lang === 'en-GB' || v?.lang === 'en_GB');
         if (gbVoice) return gbVoice;
-        return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en')) || voices[0];
+
+        // Do not fall back to generic en-US (Chrome maps it to Google US English Female)
+        return null;
       }
 
       function updateVoiceControlsUI() {
@@ -1869,14 +1875,15 @@
 
             const sentenceText = sentences[sentenceIndex++];
             const utterance = new SpeechSynthesisUtterance(sentenceText);
-            const voice = state.voice.selectedVoice || resolveShakuniBrowserVoice();
+            const voice = resolveShakuniBrowserVoice() || state.voice.selectedVoice;
             if (voice) {
+              state.voice.selectedVoice = voice;
               utterance.voice = voice;
               utterance.lang = voice.lang || 'en-GB';
             } else {
               utterance.lang = 'en-GB';
             }
-            utterance.pitch = 0.88;
+            utterance.pitch = 0.85;
             utterance.rate = 1.02;
 
             // Keep active utterance referenced on window so Chrome's GC does not kill audio mid-sentence
@@ -1970,13 +1977,16 @@
         }
 
         const voicePersona = state.voice.persona || DEFAULT_VOICE_PERSONA;
+        if ('speechSynthesis' in window) {
+          state.voice.selectedVoice = resolveShakuniBrowserVoice();
+        }
 
         try {
           let timeoutId;
           const audioBlob = await Promise.race([
             synthesizeEdgeNeuralBlob(cleanSpoken, voicePersona),
             new Promise((_, reject) => {
-              timeoutId = setTimeout(() => reject(new Error('Edge Neural TTS timeout (>2500ms)')), EDGE_TTS_TIMEOUT_MS);
+              timeoutId = setTimeout(() => reject(new Error(`Edge Neural TTS timeout (>${EDGE_TTS_TIMEOUT_MS}ms)`)), EDGE_TTS_TIMEOUT_MS);
             }),
           ]);
           clearTimeout(timeoutId);
@@ -2900,41 +2910,6 @@
         ];
       }
 
-      const ACTIVE_CRICKET_TOURNAMENT_SEED_IDS = [20491]; // ILT20 (20491) + dynamic category discovery
-      const PRIORITY_CRICKET_CATEGORY_REGEX = /world|international|united arab emirates|uae|australia|south africa|new zealand|india|england|pakistan|west indies|sri lanka|bangladesh/i;
-      const PRIORITY_CRICKET_TOURNAMENT_REGEX = /ilt20|international|t20|odi|test|big\s*bash|bbl|sa20|super\s*smash|ipl|psl|cpl|world|asia|trophy|series|league/i;
-
-      function isCricketSportApi7Event(ev) {
-        return ev?.sport?.slug === 'cricket' || ev?.tournament?.category?.sport?.slug === 'cricket';
-      }
-
-      function extractUniqueTournamentIdsFromPayload(json, targetSet, maxTotal = 18) {
-        if (!json || targetSet.size >= maxTotal) return;
-        const buckets = [];
-        if (Array.isArray(json.uniqueTournaments)) buckets.push(json.uniqueTournaments);
-        if (Array.isArray(json.groups)) {
-          for (const g of json.groups) {
-            if (Array.isArray(g?.uniqueTournaments)) buckets.push(g.uniqueTournaments);
-          }
-        }
-        const priority = [];
-        const others = [];
-        for (const list of buckets) {
-          for (const t of list) {
-            if (!t?.id) continue;
-            if (PRIORITY_CRICKET_TOURNAMENT_REGEX.test(String(t.name || ''))) {
-              priority.push(t.id);
-            } else {
-              others.push(t.id);
-            }
-          }
-        }
-        for (const id of [...priority, ...others]) {
-          if (targetSet.size >= maxTotal) break;
-          targetSet.add(Number(id) || id);
-        }
-      }
-
       async function fetchSportApi7Json(url, headers) {
         const res = await fetch(url, { method: 'GET', headers });
         if (!res.ok) {
@@ -2946,51 +2921,12 @@
         return res.json();
       }
 
-      async function fetchCricketTournamentsAndNextEvents(headers, categoriesJson, uniqueTournamentsJson, liveEvents) {
-        const tournamentIds = new Set(ACTIVE_CRICKET_TOURNAMENT_SEED_IDS);
-
-        for (const ev of liveEvents) {
-          const utId = ev?.tournament?.uniqueTournament?.id;
-          if (utId) tournamentIds.add(utId);
-        }
-
-        extractUniqueTournamentIdsFromPayload(uniqueTournamentsJson, tournamentIds, 18);
-
-        const categories = Array.isArray(categoriesJson?.categories) ? categoriesJson.categories : [];
-        if (categories.length > 0 && tournamentIds.size < 18) {
-          const priorityCats = categories.filter((c) => PRIORITY_CRICKET_CATEGORY_REGEX.test(String(c?.name || '')));
-          const otherCats = categories.filter((c) => !PRIORITY_CRICKET_CATEGORY_REGEX.test(String(c?.name || '')));
-          const selectedCats = [...priorityCats, ...otherCats].slice(0, 8);
-
-          const catResults = await Promise.allSettled(
-            selectedCats.map((cat) =>
-              fetchSportApi7Json(`${SPORTAPI7_BASE}/category/${encodeURIComponent(cat.id)}/unique-tournaments`, headers)
-            )
-          );
-          for (const res of catResults) {
-            if (res.status === 'fulfilled') {
-              extractUniqueTournamentIdsFromPayload(res.value, tournamentIds, 18);
-            }
-          }
-        }
-
-        const nextResults = await Promise.allSettled(
-          Array.from(tournamentIds).map(async (tournamentId) => {
-            const data = await fetchSportApi7Json(
-              `${SPORTAPI7_BASE}/unique-tournament/${encodeURIComponent(tournamentId)}/events/next/0`,
-              headers
-            );
-            return Array.isArray(data?.events) ? data.events : [];
-          })
+      function isSportApi7QuotaError(err) {
+        return (
+          err?.httpStatus === 429 ||
+          err?.httpStatus === 403 ||
+          /429|exceeded\s+the\s+monthly\s+quota|quota|rate\s*limit/i.test(String(err?.message || ''))
         );
-
-        const upcomingEvents = [];
-        for (const item of nextResults) {
-          if (item.status === 'fulfilled' && Array.isArray(item.value)) {
-            upcomingEvents.push(...item.value);
-          }
-        }
-        return upcomingEvents;
       }
 
       async function loadMatchesFromSportApi7(sport) {
@@ -3006,6 +2942,7 @@
         const dedupMap = new Map();
         const errors = [];
         let quotaErrorStatus = null;
+        let quotaErrorDetected = false;
         let fulfilledCount = 0;
 
         const absorbEvents = (events, isLiveFeed) => {
@@ -3030,109 +2967,45 @@
           }
         };
 
-        if (sport === 'cricket') {
-          addLog('Fetching SportAPI7 cricket (cricket/events/live + sport/events/live + categories + active tournaments)...', 'info');
+        const urls = buildSportApi7FeedUrls(sport);
+        addLog(`Fetching SportAPI7 ${sport} (${urls.map((u) => u.label).join(' + ')})...`, 'info');
 
-          const [cricketLiveRes, globalLiveRes, categoriesRes, uniqueTournamentsRes] = await Promise.allSettled([
-            fetchSportApi7Json(`${SPORTAPI7_BASE}/sport/cricket/events/live`, headers),
-            fetchSportApi7Json(`${SPORTAPI7_BASE}/sport/events/live`, headers),
-            fetchSportApi7Json(`${SPORTAPI7_BASE}/sport/cricket/categories`, headers),
-            fetchSportApi7Json(`${SPORTAPI7_BASE}/sport/cricket/unique-tournaments`, headers),
-          ]);
-
-          const trackPrimaryFailure = (label, reason) => {
-            if (reason?.httpStatus === 429 || reason?.httpStatus === 403) {
-              quotaErrorStatus = reason.httpStatus;
-            }
-            errors.push(`${label}: ${reason?.message || 'request error'}`);
-          };
-
-          const liveCricketEvents = [];
-
-          if (cricketLiveRes.status === 'fulfilled') {
-            fulfilledCount += 1;
-            const evs = Array.isArray(cricketLiveRes.value?.events) ? cricketLiveRes.value.events : [];
-            liveCricketEvents.push(...evs);
-            absorbEvents(evs, true);
-          } else {
-            trackPrimaryFailure('cricket/events/live', cricketLiveRes.reason);
-          }
-
-          if (globalLiveRes.status === 'fulfilled') {
-            fulfilledCount += 1;
-            const allLive = Array.isArray(globalLiveRes.value?.events) ? globalLiveRes.value.events : [];
-            const filteredCricket = allLive.filter(isCricketSportApi7Event);
-            liveCricketEvents.push(...filteredCricket);
-            absorbEvents(filteredCricket, true);
-          } else {
-            trackPrimaryFailure('sport/events/live', globalLiveRes.reason);
-          }
-
-          let categoriesJson = null;
-          if (categoriesRes.status === 'fulfilled') {
-            fulfilledCount += 1;
-            categoriesJson = categoriesRes.value;
-          } else {
-            trackPrimaryFailure('cricket/categories', categoriesRes.reason);
-          }
-
-          const uniqueTournamentsJson = uniqueTournamentsRes.status === 'fulfilled' ? uniqueTournamentsRes.value : null;
-
-          if (fulfilledCount === 0) {
-            const err = new Error(errors.join('; ') || 'All SportAPI7 cricket requests failed.');
-            if (quotaErrorStatus === 429 || quotaErrorStatus === 403) {
-              err.shouldFallback = true;
-              err.httpStatus = quotaErrorStatus;
-            }
-            throw err;
-          }
-
-          const tournamentNextEvents = await fetchCricketTournamentsAndNextEvents(
-            headers,
-            categoriesJson,
-            uniqueTournamentsJson,
-            liveCricketEvents
-          );
-          absorbEvents(tournamentNextEvents, false);
-        } else {
-          const urls = buildSportApi7FeedUrls(sport);
-          addLog(`Fetching SportAPI7 ${sport} (${urls.map((u) => u.label).join(' + ')})...`, 'info');
-
-          const settled = await Promise.allSettled(
-            urls.map(async (entry) => {
-              try {
-                const json = await fetchSportApi7Json(entry.url, headers);
-                const events = Array.isArray(json?.events) ? json.events : Array.isArray(json) ? json : [];
-                return { ...entry, events };
-              } catch (err) {
-                if (err.httpStatus === 429 || err.httpStatus === 403) {
-                  quotaErrorStatus = err.httpStatus;
-                }
-                throw new Error(`${entry.label}: ${err.message}`);
+        const settled = await Promise.allSettled(
+          urls.map(async (entry) => {
+            try {
+              const json = await fetchSportApi7Json(entry.url, headers);
+              const events = Array.isArray(json?.events) ? json.events : Array.isArray(json) ? json : [];
+              return { ...entry, events };
+            } catch (err) {
+              if (isSportApi7QuotaError(err)) {
+                quotaErrorDetected = true;
+                if (!quotaErrorStatus && err.httpStatus) quotaErrorStatus = err.httpStatus;
               }
-            })
-          );
-
-          for (const outcome of settled) {
-            if (outcome.status === 'rejected') {
-              errors.push(outcome.reason?.message || 'SportAPI7 request error');
-              continue;
+              throw new Error(`${entry.label}: ${err.message}`);
             }
-            fulfilledCount += 1;
-            absorbEvents(outcome.value.events, outcome.value.isLiveFeed);
-          }
+          })
+        );
 
-          if (fulfilledCount === 0) {
-            const err = new Error(errors.join('; ') || 'All SportAPI7 requests failed.');
-            if (quotaErrorStatus === 429 || quotaErrorStatus === 403) {
-              err.shouldFallback = true;
-              err.httpStatus = quotaErrorStatus;
-            }
-            throw err;
+        for (const outcome of settled) {
+          if (outcome.status === 'rejected') {
+            errors.push(outcome.reason?.message || 'SportAPI7 request error');
+            continue;
           }
+          fulfilledCount += 1;
+          absorbEvents(outcome.value.events, outcome.value.isLiveFeed);
+        }
+
+        if (fulfilledCount === 0) {
+          const err = new Error(errors.join('; ') || 'All SportAPI7 requests failed.');
+          if (quotaErrorDetected) {
+            err.shouldFallback = true;
+            err.httpStatus = quotaErrorStatus;
+          }
+          throw err;
         }
 
         state.activeEngine = 'sportapi7';
+        state.isAutoFailoverActive = false;
         const list = Array.from(dedupMap.values());
         const statusRank = (m) => {
           if (m.status_type === 'inprogress' || m.is_live) return 0;
@@ -3155,7 +3028,7 @@
 
         if (list.length === 0) {
           if (sport === 'cricket' && errors.length === 0) {
-            showMatchesMessage('No live or upcoming cricket matches right now', 'info');
+            showMatchesMessage('No live cricket matches right now on SportAPI7. Switch to THE ODDS API for upcoming & bookmaker markets.', 'info');
           } else {
             showMatchesMessage(
               errors.length ? `0 active ${sport} matches. Warnings: ${errors.join('; ')}` : `No live or upcoming ${sport} fixtures found.`,
@@ -3227,15 +3100,19 @@
       }
 
       async function loadMatchesFromTheOddsApi(sport) {
+        state.activeEngine = 'the_odds_api';
+        updateKPIs();
+
         const { theOddsApiKey } = getCredentials();
         if (!theOddsApiKey) {
-          showMatchesMessage('The Odds API Key missing. Tap ⚙️ Keys to configure.', 'error');
+          addLog('Missing THE ODDS API KEY — open Settings to configure.', 'warn');
+          showMatchesMessage('THE ODDS API KEY missing. Tap ⚙️ Keys to configure.', 'error');
           openKeysModal();
           return;
         }
 
         const prefix = sport === 'tennis' ? 'tennis_' : 'cricket_';
-        addLog(`Fetching active ${prefix}* keys from The Odds API...`, 'info');
+        addLog(`Fetching active ${sport} keys from The Odds API...`, 'info');
 
         const sportsUrl = `${ODDS_API_BASE}/sports/?apiKey=${encodeURIComponent(theOddsApiKey)}`;
         const sportsRes = await fetch(sportsUrl);
@@ -3248,7 +3125,11 @@
 
         const sportsList = await sportsRes.json();
         const filteredSports = Array.isArray(sportsList)
-          ? sportsList.filter((s) => typeof s.key === 'string' && s.key.startsWith(prefix) && s.active !== false)
+          ? sportsList.filter((s) => {
+              const keyStr = String(s?.key || '').toLowerCase();
+              const groupStr = String(s?.group || '').toLowerCase();
+              return (keyStr.startsWith(prefix) || groupStr === sport) && s?.active !== false;
+            })
           : [];
 
         if (filteredSports.length === 0) {
@@ -3256,32 +3137,46 @@
           populateTournamentFilter([]);
           updateKPIs();
           renderMatches();
-          showMatchesMessage(`No active ${prefix}* keys on The Odds API.`, 'warn');
+          showMatchesMessage(`No active ${sport} markets on The Odds API right now.`, 'warn');
+          addLog(`[The Odds API] Loaded 0 ${sport} matches (0 live, 0 upcoming)`, 'info');
           return;
         }
 
-        const allMatches = [];
+        const settledOdds = await Promise.allSettled(
+          filteredSports.map(async (sp) => {
+            const oddsUrl = `${ODDS_API_BASE}/sports/${encodeURIComponent(sp.key)}/odds/?apiKey=${encodeURIComponent(theOddsApiKey)}&regions=uk,eu,au&markets=h2h&oddsFormat=decimal`;
+            const oddsRes = await fetch(oddsUrl);
+            updateCreditsFromResponse(oddsRes);
+
+            if (!oddsRes.ok) {
+              const errBody = await oddsRes.json().catch(() => ({}));
+              throw new Error(`${sp.title || sp.key}: ${errBody.message || `HTTP ${oddsRes.status}`}`);
+            }
+
+            const events = await oddsRes.json();
+            return { sp, events: Array.isArray(events) ? events : [] };
+          })
+        );
+
+        const dedupMap = new Map();
         const fetchErrors = [];
 
-        for (const sp of filteredSports) {
-          const oddsUrl = `${ODDS_API_BASE}/sports/${encodeURIComponent(sp.key)}/odds/?regions=uk,eu,au&markets=h2h&oddsFormat=decimal&apiKey=${encodeURIComponent(theOddsApiKey)}`;
-          const oddsRes = await fetch(oddsUrl);
-          updateCreditsFromResponse(oddsRes);
-
-          if (!oddsRes.ok) {
-            const errBody = await oddsRes.json().catch(() => ({}));
-            fetchErrors.push(`${sp.title || sp.key}: ${errBody.message || oddsRes.status}`);
+        for (const outcome of settledOdds) {
+          if (outcome.status === 'rejected') {
+            fetchErrors.push(outcome.reason?.message || 'The Odds API request error');
             continue;
           }
-
-          const events = await oddsRes.json();
-          if (Array.isArray(events)) {
-            for (const ev of events) {
-              allMatches.push(normalizeTheOddsApiEvent(ev, sport, sp.title));
+          const { sp, events } = outcome.value;
+          for (const ev of events) {
+            if (!ev || ev.id === undefined || ev.id === null) continue;
+            const normalized = normalizeTheOddsApiEvent(ev, sport, sp.title);
+            if (!dedupMap.has(normalized.id)) {
+              dedupMap.set(normalized.id, normalized);
             }
           }
         }
 
+        const allMatches = Array.from(dedupMap.values());
         allMatches.sort((a, b) => {
           if (a.is_live !== b.is_live) return a.is_live ? -1 : 1;
           return a.start_timestamp - b.start_timestamp;
@@ -3292,6 +3187,9 @@
         updateKPIs();
         renderMatches();
 
+        const liveCount = allMatches.filter((m) => m.is_live).length;
+        const upcomingCount = allMatches.filter((m) => !m.is_live).length;
+
         if (allMatches.length === 0) {
           showMatchesMessage(
             fetchErrors.length ? `Odds error: ${fetchErrors.join('; ')}` : `No active ${sport} h2h markets found.`,
@@ -3301,7 +3199,7 @@
           showMatchesMessage(`Loaded ${allMatches.length} match(es) with warnings: ${fetchErrors.join('; ')}`, 'warn');
         }
 
-        addLog(`The Odds API loaded ${allMatches.length} ${sport} events.`, 'success');
+        addLog(`[The Odds API] Loaded ${allMatches.length} ${sport} matches (${liveCount} live, ${upcomingCount} upcoming)`, allMatches.length > 0 ? 'success' : 'info');
       }
 
       async function loadMatches() {
@@ -3313,14 +3211,36 @@
         const { rapidApiKey, theOddsApiKey } = getCredentials();
 
         try {
+          if (state.engineMode === 'the_odds_api') {
+            state.isAutoFailoverActive = false;
+            await loadMatchesFromTheOddsApi(state.sport);
+            return;
+          }
+
+          if (state.engineMode === 'sportapi7') {
+            state.isAutoFailoverActive = false;
+            if (!rapidApiKey) {
+              addLog('Missing RapidAPI Key — open Settings to add your X-RapidAPI-Key', 'warn');
+              showMatchesMessage('RapidAPI Key missing for SPORTAPI7. Tap ⚙️ Keys to configure or switch to THE ODDS API.', 'error');
+              openKeysModal();
+              return;
+            }
+            await loadMatchesFromSportApi7(state.sport);
+            return;
+          }
+
+          // AUTO FAILOVER mode
+          state.isAutoFailoverActive = false;
           if (rapidApiKey) {
             try {
               await loadMatchesFromSportApi7(state.sport);
               return;
             } catch (sportApiErr) {
               if (sportApiErr.shouldFallback && theOddsApiKey) {
-                addLog(`SportAPI7 unavailable (${sportApiErr.httpStatus || sportApiErr.message}). Silently routing to The Odds API backup...`, 'warn');
+                addLog(`SportAPI7 unavailable (${sportApiErr.httpStatus || sportApiErr.message}). Auto-failing over to THE ODDS API (BACKUP)...`, 'warn');
+                state.isAutoFailoverActive = true;
                 state.activeEngine = 'the_odds_api';
+                updateKPIs();
                 await loadMatchesFromTheOddsApi(state.sport);
                 return;
               }
@@ -3328,11 +3248,13 @@
             }
           } else if (theOddsApiKey) {
             addLog('Missing RapidAPI Key — open Settings to add your X-RapidAPI-Key', 'warn');
+            state.isAutoFailoverActive = true;
             state.activeEngine = 'the_odds_api';
+            updateKPIs();
             await loadMatchesFromTheOddsApi(state.sport);
           } else {
             addLog('Missing RapidAPI Key — open Settings to add your X-RapidAPI-Key', 'warn');
-            showMatchesMessage('No API key configured. Tap ⚙️ Keys to add your RapidAPI SportAPI7 key.', 'error');
+            showMatchesMessage('No API key configured. Tap ⚙️ Keys to add your RapidAPI or The Odds API key.', 'error');
             openKeysModal();
           }
         } catch (err) {
@@ -4485,6 +4407,9 @@
         });
         state.voice.persona = el.modalVoicePersonaSelect.value || DEFAULT_VOICE_PERSONA;
         localStorage.setItem(STORAGE_KEYS.voiceName, state.voice.persona);
+        state.isAutoFailoverActive = false;
+        state.activeEngine = resolveActiveEngineForMode();
+        updateKPIs();
         showModalFeedback('Keys & voice persona saved to localStorage.', false);
         addLog(`HUD settings updated (Voice: ${state.voice.persona}).`, 'success');
       });
@@ -4549,7 +4474,13 @@
         handleTestAlert();
       });
 
-      // Liquid Sport Switcher
+      // Liquid Engine & Sport Switchers
+      if (el.engineSwitcher) {
+        el.engineSwitcher.querySelectorAll('[data-engine-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => setEngineMode(btn.getAttribute('data-engine-mode')));
+        });
+      }
+
       el.sportSwitcher.querySelectorAll('[data-sport]').forEach((btn) => {
         btn.addEventListener('click', () => setSport(btn.getAttribute('data-sport')));
       });
@@ -4631,14 +4562,25 @@
       }
 
       if ('speechSynthesis' in window) {
+        cacheAndGetBrowserVoices();
         state.voice.selectedVoice = resolveShakuniBrowserVoice();
         window.speechSynthesis.onvoiceschanged = () => {
+          cacheAndGetBrowserVoices();
           state.voice.selectedVoice = resolveShakuniBrowserVoice();
         };
       }
 
       const savedSport = localStorage.getItem(STORAGE_KEYS.sport);
       if (savedSport === 'cricket' || savedSport === 'tennis') state.sport = savedSport;
+
+      const savedEngineMode = localStorage.getItem(STORAGE_KEYS.engineMode);
+      if (savedEngineMode === 'auto' || savedEngineMode === 'sportapi7' || savedEngineMode === 'the_odds_api') {
+        state.engineMode = savedEngineMode;
+      } else {
+        localStorage.setItem(STORAGE_KEYS.engineMode, 'auto');
+        state.engineMode = 'auto';
+      }
+      state.activeEngine = resolveActiveEngineForMode();
 
       if (shouldShowSetupGate()) {
         el.setupGate.classList.remove('hidden');
