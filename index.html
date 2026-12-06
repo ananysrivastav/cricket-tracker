@@ -1165,16 +1165,6 @@
         return `${yyyy}-${mm}-${dd}`;
       }
 
-      function getScheduleDateParts(offsetDays = 0) {
-        const d = new Date();
-        d.setDate(d.getDate() + offsetDays);
-        const year = d.getFullYear();
-        const month = d.getMonth() + 1;
-        const day = d.getDate();
-        const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        return { day, month, year, iso };
-      }
-
       function formatLocalTime(isoString) {
         if (!isoString) return 'TBA';
         const d = new Date(isoString);
@@ -2635,28 +2625,72 @@
       }
 
       function buildSportApi7FeedUrls(sport) {
-        const today = getScheduleDateParts(0);
-        const tomorrow = getScheduleDateParts(1);
         if (sport === 'cricket') {
           return [
             { label: 'live', url: `${SPORTAPI7_BASE}/sport/cricket/events/live`, isLiveFeed: true },
-            {
-              label: `schedule (${today.day}/${today.month}/${today.year})`,
-              url: `${SPORTAPI7_BASE}/sport/cricket/events/schedule/${today.day}/${today.month}/${today.year}`,
-              isLiveFeed: false,
-            },
-            {
-              label: `schedule (${tomorrow.day}/${tomorrow.month}/${tomorrow.year})`,
-              url: `${SPORTAPI7_BASE}/sport/cricket/events/schedule/${tomorrow.day}/${tomorrow.month}/${tomorrow.year}`,
-              isLiveFeed: false,
-            },
           ];
         }
+        const todayStr = getLocalDateString(0);
+        const tomorrowStr = getLocalDateString(1);
         return [
+          { label: `scheduled (${todayStr})`, url: `${SPORTAPI7_BASE}/sport/${encodeURIComponent(sport)}/scheduled-events/${todayStr}`, isLiveFeed: false },
+          { label: `scheduled (${tomorrowStr})`, url: `${SPORTAPI7_BASE}/sport/${encodeURIComponent(sport)}/scheduled-events/${tomorrowStr}`, isLiveFeed: false },
           { label: 'live', url: `${SPORTAPI7_BASE}/sport/${encodeURIComponent(sport)}/events/live`, isLiveFeed: true },
-          { label: `scheduled (${today.iso})`, url: `${SPORTAPI7_BASE}/sport/${encodeURIComponent(sport)}/scheduled-events/${today.iso}`, isLiveFeed: false },
-          { label: `scheduled (${tomorrow.iso})`, url: `${SPORTAPI7_BASE}/sport/${encodeURIComponent(sport)}/scheduled-events/${tomorrow.iso}`, isLiveFeed: false },
         ];
+      }
+
+      async function fetchOptionalCricketFallbackEvents(headers) {
+        const fallbackEvents = [];
+        const discoveryUrls = [
+          `${SPORTAPI7_BASE}/sport/cricket/unique-tournaments`,
+          `${SPORTAPI7_BASE}/sport/cricket/categories`,
+        ];
+
+        for (const url of discoveryUrls) {
+          try {
+            const res = await fetch(url, { method: 'GET', headers });
+            if (!res.ok) continue;
+            const json = await res.json().catch(() => null);
+            if (!json) continue;
+
+            if (Array.isArray(json.events) && json.events.length > 0) {
+              fallbackEvents.push(...json.events);
+              break;
+            }
+
+            const tournamentIds = [];
+            const pushIds = (arr) => {
+              if (!Array.isArray(arr)) return;
+              for (const item of arr) {
+                if (item?.id && tournamentIds.length < 3) tournamentIds.push(item.id);
+              }
+            };
+            pushIds(json.uniqueTournaments);
+            if (Array.isArray(json.groups)) {
+              for (const g of json.groups) pushIds(g?.uniqueTournaments);
+            }
+
+            if (tournamentIds.length > 0) {
+              const nextSettled = await Promise.allSettled(
+                tournamentIds.map(async (id) => {
+                  const evRes = await fetch(`${SPORTAPI7_BASE}/unique-tournament/${encodeURIComponent(id)}/events/next/0`, { method: 'GET', headers });
+                  if (!evRes.ok) return [];
+                  const evJson = await evRes.json().catch(() => ({}));
+                  return Array.isArray(evJson?.events) ? evJson.events : [];
+                })
+              );
+              for (const item of nextSettled) {
+                if (item.status === 'fulfilled' && Array.isArray(item.value)) {
+                  fallbackEvents.push(...item.value);
+                }
+              }
+              if (fallbackEvents.length > 0) break;
+            }
+          } catch (_) {
+            // Optional cricket metadata discovery fails silently
+          }
+        }
+        return fallbackEvents;
       }
 
       async function loadMatchesFromSportApi7(sport) {
@@ -2694,14 +2728,7 @@
         const errors = [];
         let fulfilledCount = 0;
 
-        const orderedResults = [settled[1], settled[2], settled[0]];
-        for (const outcome of orderedResults) {
-          if (outcome.status === 'rejected') {
-            errors.push(outcome.reason?.message || 'SportAPI7 request error');
-            continue;
-          }
-          fulfilledCount += 1;
-          const { events, isLiveFeed } = outcome.value;
+        const absorbEvents = (events, isLiveFeed) => {
           for (const rawEv of events) {
             if (!rawEv || rawEv.id === undefined || rawEv.id === null) continue;
             const statusType = String(rawEv?.status?.type || '').toLowerCase();
@@ -2721,6 +2748,15 @@
               });
             }
           }
+        };
+
+        for (const outcome of settled) {
+          if (outcome.status === 'rejected') {
+            errors.push(outcome.reason?.message || 'SportAPI7 request error');
+            continue;
+          }
+          fulfilledCount += 1;
+          absorbEvents(outcome.value.events, outcome.value.isLiveFeed);
         }
 
         if (fulfilledCount === 0) {
@@ -2730,6 +2766,11 @@
             err.httpStatus = quotaErrorStatus;
           }
           throw err;
+        }
+
+        if (sport === 'cricket' && dedupMap.size === 0) {
+          const optionalEvents = await fetchOptionalCricketFallbackEvents(headers);
+          absorbEvents(optionalEvents, false);
         }
 
         state.activeEngine = 'sportapi7';
@@ -2745,10 +2786,14 @@
         renderMatches();
 
         if (list.length === 0) {
-          showMatchesMessage(
-            errors.length ? `0 active ${sport} matches. Warnings: ${errors.join('; ')}` : `No live or upcoming ${sport} fixtures found.`,
-            errors.length ? 'error' : 'warn'
-          );
+          if (sport === 'cricket' && errors.length === 0) {
+            showMatchesMessage('No live cricket matches right now', 'info');
+          } else {
+            showMatchesMessage(
+              errors.length ? `0 active ${sport} matches. Warnings: ${errors.join('; ')}` : `No live or upcoming ${sport} fixtures found.`,
+              errors.length ? 'error' : 'warn'
+            );
+          }
         } else if (errors.length > 0) {
           showMatchesMessage(`Loaded ${list.length} match(es) with partial warnings: ${errors.join('; ')}`, 'warn');
         }
