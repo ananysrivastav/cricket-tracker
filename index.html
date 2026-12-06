@@ -792,7 +792,7 @@
             <div class="flex items-center gap-2">
               <span class="text-sm font-extrabold text-white">✨ G.A.M.M.A. Advisor</span>
               <span id="geminiModelBadge" class="tabular-nums rounded bg-[#8f5fe8]/20 border border-[#8f5fe8]/40 px-1.5 py-0.5 text-[10px] font-bold text-[#d4c2ff]">
-                gemini-3.5-flash-lite
+                gemini-3.5-flash-lite • v3.5-lite
               </span>
             </div>
             <p id="geminiContextBanner" class="mt-0.5 text-xs text-slate-400 truncate">
@@ -2220,8 +2220,8 @@
           const { text, modelUsed } = await callGeminiFast(
             userPrompt,
             GAMMA_TELEGRAM_SYSTEM_INSTRUCTION,
-            220,
-            { temperature: 1.0, updateBadge: false }
+            160,
+            { updateBadge: false }
           );
           const sanitized = sanitizeTelegramHtml(text);
           if (!sanitized) return sanitizeTelegramHtml(fallbackMessage);
@@ -3490,7 +3490,7 @@
 
       function renderGeminiChat() {
         const msgs = state.gemini.history;
-        el.geminiModelBadge.textContent = state.gemini.activeModel;
+        el.geminiModelBadge.textContent = `${state.gemini.activeModel} • v3.5-lite`;
 
         if (msgs.length === 0 && !state.gemini.isLoading) {
           el.geminiChatMessages.innerHTML = `
@@ -3619,15 +3619,13 @@
         const contents = Array.isArray(prompt)
           ? prompt
           : [{ role: 'user', parts: [{ text: String(prompt) }] }];
-        const temperature = typeof options.temperature === 'number' ? options.temperature : 0.7;
-        const maxOutputTokens = typeof maxTokens === 'number' && maxTokens > 0 ? maxTokens : 160;
+        const generationConfig = { temperature: 0.7, maxOutputTokens: typeof maxTokens === 'number' && maxTokens > 0 ? maxTokens : 160 };
         const timeoutMs = GEMINI_FAST_TIMEOUT_MS;
 
         let lastError = null;
 
         for (let i = 0; i < GEMINI_FALLBACK_CHAIN.length; i++) {
           const entry = GEMINI_FALLBACK_CHAIN[i];
-          const generationConfig = { temperature, maxOutputTokens };
 
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${entry.model}:generateContent`;
           const controller = new AbortController();
@@ -3725,11 +3723,8 @@
         systemParts.push(matchesSummary);
         const systemText = systemParts.join('\n\n');
 
-        const maxTokens = isVoiceQuery ? 110 : 160;
-        const temperature = isVoiceQuery ? 0.7 : 0.45;
-
         try {
-          const { text: rawReply } = await callGeminiFast(apiContents, systemText, maxTokens, { temperature });
+          const { text: rawReply } = await callGeminiFast(apiContents, systemText, 160);
           const cleanReply = stripSpeechSymbols(rawReply);
           state.gemini.history.push({ role: 'model', text: cleanReply });
           state.gemini.isLoading = false;
