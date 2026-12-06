@@ -792,7 +792,7 @@
             <div class="flex items-center gap-2">
               <span class="text-sm font-extrabold text-white">✨ G.A.M.M.A. Advisor</span>
               <span id="geminiModelBadge" class="tabular-nums rounded bg-[#8f5fe8]/20 border border-[#8f5fe8]/40 px-1.5 py-0.5 text-[10px] font-bold text-[#d4c2ff]">
-                gemini-3.8-flash
+                gemini-3.5-flash-lite
               </span>
             </div>
             <p id="geminiContextBanner" class="mt-0.5 text-xs text-slate-400 truncate">
@@ -951,26 +951,26 @@
       const EDGE_TTS_CDN_URL = 'https://cdn.jsdelivr.net/npm/edge-tts-universal/dist/browser.js';
       const EDGE_TTS_TIMEOUT_MS = 2500;
       const DEFAULT_VOICE_PERSONA = 'en-GB-RyanNeural';
-      const GEMINI_PRIMARY_MODEL = 'gemini-3.8-flash';
-      const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
-      const RAPID_VOICE_MODEL = 'gemini-2.5-flash-lite';
-      const RAPID_VOICE_TIMEOUT_MS = 6000;
-      const TELEGRAM_GEMINI_PRIMARY_MODEL = 'gemini-2.5-flash-lite';
-      const TELEGRAM_GEMINI_FALLBACK_MODEL = 'gemini-2.5-flash';
+      const GEMINI_PRIMARY_MODEL = 'gemini-3.5-flash-lite';
+      const GEMINI_FALLBACK_CHAIN = [
+        { model: 'gemini-3.5-flash-lite' },
+        { model: 'gemini-3.8-flash' },
+      ];
+      const GEMINI_FAST_TIMEOUT_MS = 10000;
 
       const GAMMA_QA_SYSTEM_INSTRUCTION =
-        "You are Gamma, a sharp, composed British tactical AI assistant addressing your user as 'Sir', 'Boss', or 'Anany'. Keep responses concise (2 to 4 crisp sentences, plain spoken words with zero markdown symbols or asterisks so text-to-speech reads cleanly), include implied probability math (1 / decimal_odds) when odds are present, and end with a clear tactical call (Enter now or Hold for drift).";
+        "You are Gamma, a sharp, composed British tactical AI assistant. Address the user strictly as 'Sir' or 'Boss' in a calm, concise British tactical tone. Never use their first name. Keep responses concise (2 to 4 crisp sentences, plain spoken words with zero markdown symbols or asterisks so text-to-speech reads cleanly), include implied probability math (1 / decimal_odds) when odds are present, and end with a clear tactical call (Enter now or Hold for drift).";
 
       const VOICE_RAPID_SYSTEM_INSTRUCTION =
-        "You are Gamma, a sharp, composed British tactical AI assistant addressing your user as 'Boss' or 'Anany'. Answer immediately in 2 crisp spoken sentences with zero markdown symbols, asterisks, or bullet lists. Use the live match summary and decimal odds (implied probability = 1 / decimal_odds) when relevant, and give a clear tactical call.";
+        "You are Gamma, a sharp, composed British tactical AI assistant. Address the user strictly as 'Sir' or 'Boss' in a calm, concise British tactical tone. Never use their first name. Answer immediately in 2 crisp spoken sentences with zero markdown symbols, asterisks, or bullet lists. Use the live match summary and decimal odds (implied probability = 1 / decimal_odds) when relevant, and give a clear tactical call.";
 
       const INITIAL_GAMMA_QA_PROMPT =
         'Analyze this matchup and current decimal odds. Give the implied probability, assess whether this price is strong value or risky timing right now, and give your tactical call.';
 
       const GAMMA_TELEGRAM_SYSTEM_INSTRUCTION = [
-        'You are Gamma, an ultra-sharp, calm, composed British tactical AI assistant serving your user whom you address as "Boss" or "Anany".',
+        "You are Gamma, an ultra-sharp, calm, composed British tactical AI assistant. Address the user strictly as 'Sir' or 'Boss' in a calm, concise British tactical tone. Never use their first name.",
         'Style & Formatting Rules:',
-        '- MANDATORY OPENING: Every single message MUST start on the very first line with a fresh, dynamic, creative greeting addressing "Boss" or "Anany" (e.g., "Good afternoon, Boss — Gamma online.", "Heads up, Anany — telemetry lock confirmed.", "At your service, Boss — entry window is wide open."). Never repeat canned phrasing.',
+        '- MANDATORY OPENING: Every single message MUST start on the very first line with a fresh, dynamic, creative greeting addressing "Sir" or "Boss" (e.g., "Good afternoon, Boss — Gamma online.", "Heads up, Sir — telemetry lock confirmed.", "At your service, Boss — entry window is wide open."). Never repeat canned phrasing.',
         '- Format using ONLY Telegram-compatible HTML tags: <b>, <i>, <code>, <blockquote>. NEVER use Markdown (*, **, #, `).',
         '- Keep the message crisp (3 to 5 short lines) so it reads effortlessly on a mobile lock screen.',
         '- For Target Hit alerts: include the match name, selection, implied win probability, the highlighted monospace odds pill (<blockquote>🎯 Live Odds: <code><b>{currentOdds}</b></code>  |  Target: <code><b>{targetOdds}</b></code></blockquote>), and a sharp tactical entry callout.',
@@ -1002,7 +1002,6 @@
           isThinking: false,
           isSpeaking: false,
           recognition: null,
-          micStream: null,
           restartTimer: null,
           currentAudio: null,
           currentAudioUrl: null,
@@ -1806,11 +1805,11 @@
       }
 
       async function lockMicStreamOnce() {
-        if (state.voice.micStream) return state.voice.micStream;
+        if (window.liveMicStream) return window.liveMicStream;
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
         try {
-          state.voice.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          return state.voice.micStream;
+          window.liveMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          return window.liveMicStream;
         } catch (err) {
           addLog(`Mic stream permission notice: ${err.message}`, 'warn');
           return null;
@@ -1818,22 +1817,23 @@
       }
 
       function releaseMicStream() {
-        if (state.voice.micStream) {
+        if (window.liveMicStream) {
           try {
-            state.voice.micStream.getTracks().forEach((track) => track.stop());
+            window.liveMicStream.getTracks().forEach((track) => track.stop());
           } catch (_) {}
-          state.voice.micStream = null;
+          window.liveMicStream = null;
         }
       }
 
-      async function startLiveCall() {
+      async function openLiveVoiceWindow() {
         ensureAudioContext();
         stopAllGammaAudio();
         clearTimeout(state.voice.restartTimer);
 
         if (state.voice.isLiveCallActive) {
-          // Already in call: immediately listen for next turn
-          startVoiceRecognition(true);
+          if (!state.voice.isListening && !state.voice.isThinking) {
+            startVoiceRecognition(true);
+          }
           return;
         }
 
@@ -1848,6 +1848,10 @@
         if (state.voice.isLiveCallActive) {
           startVoiceRecognition(true);
         }
+      }
+
+      function startLiveCall() {
+        return openLiveVoiceWindow();
       }
 
       function endLiveCall(announce = false) {
@@ -2186,8 +2190,8 @@
           : 'N/A';
 
         const fallbackMessage = isTest
-          ? `🤖 <b>Good day, Boss — G.A.M.M.A. online.</b>\nAll telemetry circuits, SportAPI7 feeds, and alert relays are armed.\n<blockquote>⚡ Status: <code><b>ONLINE // ALL SYSTEMS NOMINAL</b></code></blockquote>`
-          : `🤖 <b>Heads up, Boss — G.A.M.M.A. lock confirmed.</b>\n<b>${escapeHtml(home)} vs ${escapeHtml(away)}</b> (${escapeHtml(sport)})\nPick: <b>${escapeHtml(selection)}</b> • Win Prob: <code><b>${escapeHtml(impliedWinProb)}</b></code>\n<blockquote>🎯 Live Odds: <code><b>${escapeHtml(currentOdds)}</b></code>  |  Target: <code><b>${escapeHtml(targetOdds)}</b></code></blockquote>\nYou may take your entry now, Anany.`;
+          ? `🤖 <b>Online and ready, Boss — G.A.M.M.A. active.</b>\nAll telemetry circuits, SportAPI7 feeds, and alert relays are armed.\n<blockquote>⚡ Status: <code><b>ONLINE // ALL SYSTEMS NOMINAL</b></code></blockquote>`
+          : `🤖 <b>Heads up, Sir — G.A.M.M.A. lock confirmed.</b>\n<b>${escapeHtml(home)} vs ${escapeHtml(away)}</b> (${escapeHtml(sport)})\nPick: <b>${escapeHtml(selection)}</b> • Win Prob: <code><b>${escapeHtml(impliedWinProb)}</b></code>\n<blockquote>🎯 Live Odds: <code><b>${escapeHtml(currentOdds)}</b></code>  |  Target: <code><b>${escapeHtml(targetOdds)}</b></code></blockquote>\nYou may take your entry now, Boss.`;
 
         const { geminiApiKey } = getCredentials();
         if (!geminiApiKey) {
@@ -2198,13 +2202,13 @@
         const userPrompt = isTest
           ? [
               'Event Type: Telegram Diagnostic Test',
-              'Mandatory Opening: Start line 1 with a fresh, dynamic greeting addressing "Boss" or "Anany" (e.g., "Good afternoon, Boss — Gamma online." or "Heads up, Anany — telemetry relays armed.").',
+              'Mandatory Opening: Start line 1 with a fresh, dynamic greeting addressing "Sir" or "Boss" (e.g., "Online and ready, Boss." or "Standing by, Sir — telemetry relays armed."). Never use a first name.',
               'Required HTML Pill (preserve exact tags): <blockquote>⚡ Status: <code><b>ONLINE // ALL SYSTEMS NOMINAL</b></code></blockquote>',
               'Task: Write a crisp 3-4 line diagnostic check-in confirming all telemetry circuits, SportAPI7 feeds, and alert relays are armed and operational. Use ONLY <b>, <i>, <code>, <blockquote> HTML tags. Never use Markdown.',
             ].join('\n')
           : [
               'Event Type: Live Target Hit Alert',
-              'Mandatory Opening: Start line 1 with a fresh, dynamic greeting addressing "Boss" or "Anany".',
+              'Mandatory Opening: Start line 1 with a fresh, dynamic greeting addressing "Sir" or "Boss". Never use a first name.',
               `Match: ${home} vs ${away} (${sport} • ${tournament})`,
               `Selection: ${selection}`,
               `Implied Win Probability: ${impliedWinProb}`,
@@ -2213,20 +2217,15 @@
             ].join('\n');
 
         try {
-          const generated = await callGeminiApi(
-            [{ role: 'user', parts: [{ text: userPrompt }] }],
+          const { text, modelUsed } = await callGeminiFast(
+            userPrompt,
             GAMMA_TELEGRAM_SYSTEM_INSTRUCTION,
-            {
-              primaryModel: TELEGRAM_GEMINI_PRIMARY_MODEL,
-              fallbackModel: TELEGRAM_GEMINI_FALLBACK_MODEL,
-              temperature: 1.0,
-              maxOutputTokens: 220,
-              thinkingConfig: { thinkingBudget: 0 },
-            }
+            220,
+            { temperature: 1.0, updateBadge: false }
           );
-          const sanitized = sanitizeTelegramHtml(generated);
+          const sanitized = sanitizeTelegramHtml(text);
           if (!sanitized) return sanitizeTelegramHtml(fallbackMessage);
-          addLog(`G.A.M.M.A. (${TELEGRAM_GEMINI_PRIMARY_MODEL}) generated Telegram alert.`, 'info');
+          addLog(`G.A.M.M.A. (${modelUsed}) generated Telegram alert.`, 'info');
           return sanitized;
         } catch (err) {
           addLog(`G.A.M.M.A. Telegram fallback: ${err.message}`, 'warn');
@@ -3611,26 +3610,29 @@
         return `Loaded ${state.sport.toUpperCase()} Matches (${state.matches.length} total):\n${lines.join('\n')}`;
       }
 
-      async function callGeminiApi(contents, systemText, options = {}) {
+      async function callGeminiFast(prompt, systemInstruction, maxTokens = 160, options = {}) {
         const { geminiApiKey } = getCredentials();
         if (!geminiApiKey) {
           throw new Error('Gemini API Key missing. Open ⚙️ Keys to add it.');
         }
 
-        const primaryModel = options.primaryModel || GEMINI_PRIMARY_MODEL;
-        const fallbackModel = options.fallbackModel || GEMINI_FALLBACK_MODEL;
-        const temperature = typeof options.temperature === 'number' ? options.temperature : 0.4;
-        const maxOutputTokens = typeof options.maxOutputTokens === 'number' ? options.maxOutputTokens : 600;
-        const timeoutMs = typeof options.timeoutMs === 'number' ? options.timeoutMs : 12000;
-        const generationConfig = { temperature, maxOutputTokens };
-        if (options.thinkingConfig) {
-          generationConfig.thinkingConfig = options.thinkingConfig;
-        }
+        const contents = Array.isArray(prompt)
+          ? prompt
+          : [{ role: 'user', parts: [{ text: String(prompt) }] }];
+        const temperature = typeof options.temperature === 'number' ? options.temperature : 0.7;
+        const maxOutputTokens = typeof maxTokens === 'number' && maxTokens > 0 ? maxTokens : 160;
+        const timeoutMs = GEMINI_FAST_TIMEOUT_MS;
 
-        const attemptModel = async (modelName) => {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+        let lastError = null;
+
+        for (let i = 0; i < GEMINI_FALLBACK_CHAIN.length; i++) {
+          const entry = GEMINI_FALLBACK_CHAIN[i];
+          const generationConfig = { temperature, maxOutputTokens };
+
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${entry.model}:generateContent`;
           const controller = new AbortController();
           const timerId = setTimeout(() => controller.abort(), timeoutMs);
+
           try {
             const res = await fetch(endpoint, {
               method: 'POST',
@@ -3640,39 +3642,54 @@
                 'x-goog-api-key': geminiApiKey,
               },
               body: JSON.stringify({
-                system_instruction: { parts: [{ text: systemText }] },
+                system_instruction: { parts: [{ text: systemInstruction }] },
                 contents,
                 generationConfig,
               }),
             });
+
             const data = await res.json().catch(() => ({}));
-            return { res, data, modelName };
-          } catch (err) {
-            if (err && err.name === 'AbortError') {
-              throw new Error(`Gemini request timed out (${timeoutMs}ms)`);
+
+            if (!res.ok) {
+              const errMsg = data?.error?.message || `Gemini HTTP ${res.status}`;
+              const retryable = [429, 503].includes(res.status);
+              lastError = new Error(errMsg);
+              if (retryable && i < GEMINI_FALLBACK_CHAIN.length - 1) {
+                addLog(`Gemini ${entry.model} failed (${res.status}) -> failing over to ${GEMINI_FALLBACK_CHAIN[i + 1].model}...`, 'warn');
+                continue;
+              }
+              throw lastError;
             }
-            throw err;
+
+            const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim();
+            if (!text) {
+              lastError = new Error(`Gemini (${entry.model}) returned empty response.`);
+              if (i < GEMINI_FALLBACK_CHAIN.length - 1) continue;
+              throw lastError;
+            }
+
+            if (options.updateBadge !== false) {
+              state.gemini.activeModel = entry.model;
+            }
+            return { text, modelUsed: entry.model };
+          } catch (err) {
+            const isTimeout = err && err.name === 'AbortError';
+            lastError = isTimeout ? new Error(`Gemini (${entry.model}) timed out (${timeoutMs}ms)`) : err;
+            const isRetryableNetworkOrTimeout = isTimeout || err instanceof TypeError || /high demand|rate|limit|quota|unavailable|timeout/i.test(lastError.message || '');
+            if (isRetryableNetworkOrTimeout && i < GEMINI_FALLBACK_CHAIN.length - 1) {
+              addLog(`${lastError.message} -> failing over to ${GEMINI_FALLBACK_CHAIN[i + 1].model}...`, 'warn');
+              continue;
+            }
+            if (i === GEMINI_FALLBACK_CHAIN.length - 1) {
+              throw lastError;
+            }
+            throw lastError;
           } finally {
             clearTimeout(timerId);
           }
-        };
-
-        let result = await attemptModel(primaryModel);
-        if (!result.res.ok && (result.res.status === 404 || result.res.status === 400)) {
-          addLog(`Gemini ${primaryModel} -> fallback ${fallbackModel}`, 'warn');
-          result = await attemptModel(fallbackModel);
         }
 
-        if (!result.res.ok) {
-          throw new Error(result.data?.error?.message || `Gemini HTTP ${result.res.status}`);
-        }
-
-        if (!options.primaryModel || options.isVoiceQuery) {
-          state.gemini.activeModel = result.modelName;
-        }
-        const text = result.data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim();
-        if (!text) throw new Error('Gemini returned empty response.');
-        return text;
+        throw lastError || new Error('All Gemini models failed.');
       }
 
       async function sendGeminiPrompt(promptText, { speakReply = false, allowHandsFreeContinue = false, isVoiceQuery = false } = {}) {
@@ -3708,23 +3725,11 @@
         systemParts.push(matchesSummary);
         const systemText = systemParts.join('\n\n');
 
-        const geminiOptions = isVoiceQuery
-          ? {
-              primaryModel: RAPID_VOICE_MODEL,
-              fallbackModel: TELEGRAM_GEMINI_FALLBACK_MODEL,
-              temperature: 0.7,
-              maxOutputTokens: 110,
-              thinkingConfig: { thinkingBudget: 0 },
-              timeoutMs: RAPID_VOICE_TIMEOUT_MS,
-              isVoiceQuery: true,
-            }
-          : {
-              temperature: 0.45,
-              maxOutputTokens: 450,
-            };
+        const maxTokens = isVoiceQuery ? 110 : 160;
+        const temperature = isVoiceQuery ? 0.7 : 0.45;
 
         try {
-          const rawReply = await callGeminiApi(apiContents, systemText, geminiOptions);
+          const { text: rawReply } = await callGeminiFast(apiContents, systemText, maxTokens, { temperature });
           const cleanReply = stripSpeechSymbols(rawReply);
           state.gemini.history.push({ role: 'model', text: cleanReply });
           state.gemini.isLoading = false;
@@ -3814,15 +3819,15 @@
       });
 
       // Header Controls & Live Gamma Call HUD
-      el.headerMicBtn.addEventListener('click', () => startLiveCall());
-      el.drawerMicBtn.addEventListener('click', () => startLiveCall());
+      el.headerMicBtn.addEventListener('click', () => openLiveVoiceWindow());
+      el.drawerMicBtn.addEventListener('click', () => openLiveVoiceWindow());
 
       el.handsFreeToggleBtn.addEventListener('click', () => {
         if (state.voice.isLiveCallActive || state.voice.handsFreeLoop) {
           endLiveCall(false);
           addLog('Live Gamma Call ended.', 'info');
         } else {
-          startLiveCall();
+          openLiveVoiceWindow();
           addLog('Live Gamma Call started.', 'success');
         }
       });
