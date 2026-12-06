@@ -379,7 +379,7 @@
             Gemini API Key (Google AI Studio)
           </label>
           <div class="relative">
-            <input id="gateGeminiKey" type="password" autocomplete="off" placeholder="AIza..."
+            <input id="gateGeminiKey" type="password" autocomplete="off" placeholder="AIza... or AQ..."
               class="w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3.5 py-2.5 pr-16 text-base text-white placeholder-slate-500 focus:border-[#8f5fe8] focus:outline-none" />
             <button type="button" data-toggle-secret="gateGeminiKey"
               class="absolute inset-y-0 right-0 px-3.5 text-xs font-semibold text-slate-400 hover:text-white min-h-[44px]">Show</button>
@@ -710,13 +710,13 @@
         <div>
           <label for="modalGeminiKey" class="block text-xs font-semibold uppercase tracking-wider text-[#8f5fe8] mb-1">Gemini API Key (AI Studio)</label>
           <div class="relative">
-            <input id="modalGeminiKey" type="password" autocomplete="off"
-              class="w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3 py-2.5 pr-16 text-base text-white focus:border-[#8f5fe8] focus:outline-none" />
+            <input id="modalGeminiKey" type="password" autocomplete="off" placeholder="AIza... or AQ..."
+              class="w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3 py-2.5 pr-16 text-base text-white placeholder-slate-500 focus:border-[#8f5fe8] focus:outline-none" />
             <button type="button" data-toggle-secret="modalGeminiKey"
               class="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-slate-400 hover:text-white min-h-[44px]">Show</button>
           </div>
           <p id="geminiKeyFormatWarning" class="hidden mt-1.5 inline-flex items-center gap-1 rounded-md border border-[#ffab00]/45 bg-[#ffab00]/10 px-2 py-1 text-[11px] font-semibold text-[#ffab00]">
-            ⚠️ Google AI Studio keys normally start with <code class="font-mono font-bold text-white">AIza</code>
+            ⚠️ Google AI Studio keys normally start with <code class="font-mono font-bold text-white">AIza</code> or <code class="font-mono font-bold text-white">AQ.</code>
           </p>
         </div>
 
@@ -1347,9 +1347,14 @@
         el.modalVoicePersonaSelect.value = state.voice.persona || DEFAULT_VOICE_PERSONA;
       }
 
+      function isValidGeminiKeyFormat(key) {
+        const val = String(key ?? '').trim();
+        return val.startsWith('AIza') || val.startsWith('AQ.');
+      }
+
       function validateModalGeminiKey() {
         const val = el.modalGeminiKey.value.trim();
-        const showWarn = val.length > 0 && !val.startsWith('AIza');
+        const showWarn = val.length > 0 && !isValidGeminiKeyFormat(val);
         el.geminiKeyFormatWarning.classList.toggle('hidden', !showWarn);
         return !showWarn;
       }
@@ -1610,7 +1615,9 @@
 
       function stopAllGammaAudio() {
         if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
+          try {
+            window.speechSynthesis.cancel();
+          } catch (_) {}
         }
         if (state.voice.currentAudio) {
           try {
@@ -1699,19 +1706,8 @@
           return;
         }
 
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(cleanSpoken);
-        const voice = state.voice.selectedVoice || resolveGammaBrowserVoice();
-        if (voice) {
-          utterance.voice = voice;
-          utterance.lang = voice.lang || 'en-GB';
-        } else {
-          utterance.lang = 'en-GB';
-        }
-        utterance.pitch = 0.88;
-        utterance.rate = 1.02;
-
         let settled = false;
+        let watchdogTimer = null;
         const finishSpeech = (isErr = false) => {
           if (settled) return;
           settled = true;
@@ -1729,21 +1725,38 @@
 
         // Safety watchdog in case Android Chrome stalls speechSynthesis callbacks
         const watchdogMs = Math.max(4500, Math.min(20000, cleanSpoken.length * 95));
-        const watchdogTimer = setTimeout(() => finishSpeech(false), watchdogMs);
+        watchdogTimer = setTimeout(() => finishSpeech(false), watchdogMs);
 
-        utterance.onstart = () => {
-          state.voice.isSpeaking = true;
-          setHudState('speaking');
-          if (state.voice.isLiveCallActive) {
-            setLiveCallPhase('speaking', cleanSpoken, isError);
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(cleanSpoken);
+          const voice = state.voice.selectedVoice || resolveGammaBrowserVoice();
+          if (voice) {
+            utterance.voice = voice;
+            utterance.lang = voice.lang || 'en-GB';
+          } else {
+            utterance.lang = 'en-GB';
           }
-        };
+          utterance.pitch = 0.88;
+          utterance.rate = 1.02;
 
-        utterance.onend = () => finishSpeech(false);
-        utterance.onerror = () => finishSpeech(true);
+          utterance.onstart = () => {
+            state.voice.isSpeaking = true;
+            setHudState('speaking');
+            if (state.voice.isLiveCallActive) {
+              setLiveCallPhase(isError ? 'error' : 'speaking', cleanSpoken, isError);
+            }
+          };
 
-        state.voice.isSpeaking = true;
-        window.speechSynthesis.speak(utterance);
+          utterance.onend = () => finishSpeech(false);
+          utterance.onerror = () => finishSpeech(true);
+
+          state.voice.isSpeaking = true;
+          window.speechSynthesis.speak(utterance);
+        } catch (synthErr) {
+          addLog(`Browser speechSynthesis error (${synthErr?.message || synthErr}).`, 'warn');
+          finishSpeech(true);
+        }
       }
 
       async function speakText(rawText, { allowHandsFreeContinue = false, forceSpeak = false, isError = false } = {}) {
@@ -1786,44 +1799,50 @@
             throw new Error('Empty Edge TTS audio blob');
           }
 
-          const url = URL.createObjectURL(audioBlob);
-          const audio = new Audio(url);
-          state.voice.currentAudio = audio;
-          state.voice.currentAudioUrl = url;
-          state.voice.isSpeaking = true;
+          try {
+            const url = URL.createObjectURL(audioBlob);
+            const audio = new Audio(url);
+            state.voice.currentAudio = audio;
+            state.voice.currentAudioUrl = url;
+            state.voice.isSpeaking = true;
 
-          setHudState('speaking');
-          if (state.voice.isLiveCallActive) {
-            setLiveCallPhase('speaking', cleanSpoken, isError);
-          }
+            setHudState('speaking');
+            if (state.voice.isLiveCallActive) {
+              setLiveCallPhase(isError ? 'error' : 'speaking', cleanSpoken, isError);
+            }
 
-          audio.onended = () => {
-            if (state.voice.currentAudio === audio) {
+            audio.onended = () => {
+              if (state.voice.currentAudio === audio) {
+                state.voice.currentAudio = null;
+              }
+              if (state.voice.currentAudioUrl === url) {
+                try { URL.revokeObjectURL(url); } catch (_) {}
+                state.voice.currentAudioUrl = null;
+              }
+              state.voice.isSpeaking = false;
+              const baseMode = state.tracking.status === 'TRACKING' ? 'scanning' : state.tracking.status === 'TARGET_HIT' ? 'target_hit' : 'standby';
+              setHudState(baseMode);
+              if (allowLiveCallContinue && state.voice.isLiveCallActive) {
+                scheduleNextLiveCallListen();
+              }
+            };
+
+            audio.onerror = () => {
+              if (state.voice.currentAudioUrl === url) {
+                try { URL.revokeObjectURL(url); } catch (_) {}
+                state.voice.currentAudioUrl = null;
+              }
               state.voice.currentAudio = null;
-            }
-            if (state.voice.currentAudioUrl === url) {
-              try { URL.revokeObjectURL(url); } catch (_) {}
-              state.voice.currentAudioUrl = null;
-            }
-            state.voice.isSpeaking = false;
-            const baseMode = state.tracking.status === 'TRACKING' ? 'scanning' : state.tracking.status === 'TARGET_HIT' ? 'target_hit' : 'standby';
-            setHudState(baseMode);
-            if (allowLiveCallContinue && state.voice.isLiveCallActive) {
-              scheduleNextLiveCallListen();
-            }
-          };
+              state.voice.isSpeaking = false;
+              speakBrowserFallback(cleanSpoken, { allowLiveCallContinue, isError });
+            };
 
-          audio.onerror = () => {
-            if (state.voice.currentAudioUrl === url) {
-              try { URL.revokeObjectURL(url); } catch (_) {}
-              state.voice.currentAudioUrl = null;
-            }
-            state.voice.currentAudio = null;
-            state.voice.isSpeaking = false;
+            await audio.play();
+          } catch (playErr) {
+            stopAllGammaAudio();
+            addLog(`Audio playback fallback (${playErr?.message || playErr}).`, 'info');
             speakBrowserFallback(cleanSpoken, { allowLiveCallContinue, isError });
-          };
-
-          await audio.play();
+          }
         } catch (err) {
           addLog(`Neural TTS fallback (${err.message}).`, 'info');
           speakBrowserFallback(cleanSpoken, { allowLiveCallContinue, isError });
@@ -1970,55 +1989,67 @@
           return;
         }
 
-        if (lower.includes('load cricket') || lower.includes('switch to cricket')) {
-          setSport('cricket');
-          setLiveCallPhase('thinking', 'Loading Cricket markets...');
-          await loadMatches();
-          await speakText('Cricket markets loaded, Boss.', { allowHandsFreeContinue: fromLiveCall });
-          return;
-        }
-
-        if (lower.includes('load tennis') || lower.includes('switch to tennis')) {
-          setSport('tennis');
-          setLiveCallPhase('thinking', 'Loading Tennis markets...');
-          await loadMatches();
-          await speakText('Tennis markets loaded, Boss.', { allowHandsFreeContinue: fromLiveCall });
-          return;
-        }
-
-        if (lower.includes('stop tracking')) {
-          stopTracking('Voice command');
-          await speakText('Tracking halted, Boss.', { allowHandsFreeContinue: fromLiveCall });
-          return;
-        }
-
-        if (lower.includes('test alert')) {
-          await speakText('Initiating Gamma diagnostic alert, Sir.', { allowHandsFreeContinue: false });
-          await handleTestAlert();
-          if (state.voice.isLiveCallActive) scheduleNextLiveCallListen();
-          return;
-        }
-
-        const contextMatch = findBestContextMatchForVoice();
-        if (contextMatch && state.gemini.contextMatchId !== contextMatch.id) {
-          const snapshot = buildMatchContextSummary(
-            contextMatch,
-            contextMatch.draftSelection || 'team1',
-            contextMatch.draftTargetOdds ? Number(contextMatch.draftTargetOdds) : null
-          );
-          state.gemini.contextMatchId = contextMatch.id;
-          state.gemini.contextSnapshot = snapshot;
-          updateGeminiContextUI(contextMatch, snapshot);
-        }
-
         state.voice.isThinking = true;
-        setLiveCallPhase('thinking', `"${transcript}"`);
-        await sendGeminiPrompt(transcript, {
-          speakReply: true,
-          allowHandsFreeContinue: fromLiveCall,
-          isVoiceQuery: true,
-        });
-        state.voice.isThinking = false;
+        try {
+          if (lower.includes('load cricket') || lower.includes('switch to cricket')) {
+            setSport('cricket');
+            setLiveCallPhase('thinking', 'Loading Cricket markets...');
+            await loadMatches();
+            await speakText('Cricket markets loaded, Boss.', { allowHandsFreeContinue: fromLiveCall });
+            return;
+          }
+
+          if (lower.includes('load tennis') || lower.includes('switch to tennis')) {
+            setSport('tennis');
+            setLiveCallPhase('thinking', 'Loading Tennis markets...');
+            await loadMatches();
+            await speakText('Tennis markets loaded, Boss.', { allowHandsFreeContinue: fromLiveCall });
+            return;
+          }
+
+          if (lower.includes('stop tracking')) {
+            stopTracking('Voice command');
+            await speakText('Tracking halted, Boss.', { allowHandsFreeContinue: fromLiveCall });
+            return;
+          }
+
+          if (lower.includes('test alert')) {
+            await speakText('Initiating Gamma diagnostic alert, Sir.', { allowHandsFreeContinue: false });
+            await handleTestAlert();
+            if (state.voice.isLiveCallActive) scheduleNextLiveCallListen();
+            return;
+          }
+
+          const contextMatch = findBestContextMatchForVoice();
+          if (contextMatch && state.gemini.contextMatchId !== contextMatch.id) {
+            const snapshot = buildMatchContextSummary(
+              contextMatch,
+              contextMatch.draftSelection || 'team1',
+              contextMatch.draftTargetOdds ? Number(contextMatch.draftTargetOdds) : null
+            );
+            state.gemini.contextMatchId = contextMatch.id;
+            state.gemini.contextSnapshot = snapshot;
+            updateGeminiContextUI(contextMatch, snapshot);
+          }
+
+          setLiveCallPhase('thinking', `"${transcript}"`);
+          await sendGeminiPrompt(transcript, {
+            speakReply: true,
+            allowHandsFreeContinue: fromLiveCall,
+            isVoiceQuery: true,
+          });
+        } catch (err) {
+          const errText = `Error: ${err?.message || String(err)}`;
+          addLog(`Live Voice error: ${errText}`, 'error');
+          if (state.voice.isLiveCallActive) {
+            setLiveCallPhase('error', errText, true);
+            try {
+              await speakText(errText, { forceSpeak: true, allowHandsFreeContinue: false, isError: true });
+            } catch (_) {}
+          }
+        } finally {
+          state.voice.isThinking = false;
+        }
       }
 
       function startVoiceRecognition(fromLiveCall = false) {
@@ -2095,7 +2126,12 @@
           updateVoiceControlsUI();
 
           if (finalTranscript.trim()) {
-            handleSpokenTranscript(finalTranscript.trim(), state.voice.isLiveCallActive || fromLiveCall);
+            handleSpokenTranscript(finalTranscript.trim(), state.voice.isLiveCallActive || fromLiveCall).catch((err) => {
+              const errText = `Error: ${err?.message || String(err)}`;
+              if (state.voice.isLiveCallActive) {
+                setLiveCallPhase('error', errText, true);
+              }
+            });
           } else if (state.voice.isLiveCallActive && !state.voice.isThinking && !state.voice.isSpeaking) {
             // Auto-recover silently while Live Call HUD stays open
             scheduleNextLiveCallListen();
@@ -3750,7 +3786,13 @@
 
       async function sendGeminiPrompt(promptText, { speakReply = false, allowHandsFreeContinue = false, isVoiceQuery = false } = {}) {
         const cleanPrompt = promptText.trim();
-        if (!cleanPrompt || state.gemini.isLoading) return;
+        if (!cleanPrompt) return;
+        if (state.gemini.isLoading) {
+          if (state.voice.isLiveCallActive) {
+            setLiveCallPhase('error', 'Error: Previous query is still finishing, please wait.', true);
+          }
+          return;
+        }
 
         if (!isVoiceQuery) {
           setGeminiDrawerOpen(true);
@@ -3765,39 +3807,38 @@
         el.geminiSendBtn.disabled = true;
         renderGeminiChat();
 
-        const apiContents = state.gemini.history
-          .filter((m) => !m.isError)
-          .map((m) => ({
-            role: m.role === 'model' ? 'model' : 'user',
-            parts: [{ text: m.text }],
-          }));
-
-        const matchesSummary = buildCompactMatchesSummary();
-        const baseInstruction = isVoiceQuery ? VOICE_RAPID_SYSTEM_INSTRUCTION : GAMMA_QA_SYSTEM_INSTRUCTION;
-        const systemParts = [baseInstruction];
-        if (state.gemini.contextSnapshot) {
-          systemParts.push(state.gemini.contextSnapshot.text);
-        }
-        systemParts.push(matchesSummary);
-        const systemText = systemParts.join('\n\n');
-
-        const { geminiApiKey } = getCredentials();
-        if (!geminiApiKey) {
-          const missingKeyMsg = 'No Gemini API key saved on this domain, Sir. Please open Settings and paste your key.';
-          state.gemini.history.push({ role: 'model', text: missingKeyMsg, isError: true });
-          state.gemini.isLoading = false;
-          el.geminiSendBtn.disabled = false;
-          renderGeminiChat();
-          addLog(missingKeyMsg, 'error');
-          setHudState(state.tracking.status === 'TRACKING' ? 'scanning' : 'standby');
-          if (state.voice.isLiveCallActive) {
-            setLiveCallPhase('error', missingKeyMsg, true);
-          }
-          await speakText(missingKeyMsg, { forceSpeak: true, allowHandsFreeContinue: false, isError: true });
-          return;
-        }
-
         try {
+          const apiContents = state.gemini.history
+            .filter((m) => !m.isError)
+            .map((m) => ({
+              role: m.role === 'model' ? 'model' : 'user',
+              parts: [{ text: m.text }],
+            }));
+
+          const matchesSummary = buildCompactMatchesSummary();
+          const baseInstruction = isVoiceQuery ? VOICE_RAPID_SYSTEM_INSTRUCTION : GAMMA_QA_SYSTEM_INSTRUCTION;
+          const systemParts = [baseInstruction];
+          if (state.gemini.contextSnapshot) {
+            systemParts.push(state.gemini.contextSnapshot.text);
+          }
+          systemParts.push(matchesSummary);
+          const systemText = systemParts.join('\n\n');
+
+          const { geminiApiKey } = getCredentials();
+          if (!geminiApiKey) {
+            const missingKeyMsg = 'No Gemini API key saved on this domain, Sir. Please open Settings and paste your key.';
+            state.gemini.history.push({ role: 'model', text: missingKeyMsg, isError: true });
+            state.gemini.isLoading = false;
+            renderGeminiChat();
+            addLog(missingKeyMsg, 'error');
+            setHudState(state.tracking.status === 'TRACKING' ? 'scanning' : 'standby');
+            if (state.voice.isLiveCallActive) {
+              setLiveCallPhase('error', missingKeyMsg, true);
+            }
+            await speakText(missingKeyMsg, { forceSpeak: true, allowHandsFreeContinue: false, isError: true });
+            return;
+          }
+
           const { text: rawReply } = await callGeminiFast(apiContents, systemText, 160);
           const cleanReply = stripSpeechSymbols(rawReply);
           state.gemini.history.push({ role: 'model', text: cleanReply });
@@ -3814,17 +3855,20 @@
             setHudState(state.tracking.status === 'TRACKING' ? 'scanning' : 'standby');
           }
         } catch (err) {
-          const errText = `Error: ${err.message}`;
+          const errText = `Error: ${err?.message || String(err)}`;
           state.gemini.history.push({ role: 'model', text: errText, isError: true });
           state.gemini.isLoading = false;
           renderGeminiChat();
-          addLog(`Gemini Q&A error: ${err.message}`, 'error');
+          addLog(`Gemini Q&A error: ${err?.message || String(err)}`, 'error');
           setHudState(state.tracking.status === 'TRACKING' ? 'scanning' : 'standby');
           if (state.voice.isLiveCallActive) {
             setLiveCallPhase('error', errText, true);
-            await speakText(errText, { forceSpeak: true, allowHandsFreeContinue: false, isError: true });
+            try {
+              await speakText(errText, { forceSpeak: true, allowHandsFreeContinue: false, isError: true });
+            } catch (_) {}
           }
         } finally {
+          state.gemini.isLoading = false;
           el.geminiSendBtn.disabled = false;
         }
       }
