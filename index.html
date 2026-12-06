@@ -176,6 +176,18 @@
     .liquid-switcher[data-active-index="1"] .liquid-pill-thumb {
       transform: translateX(100%);
     }
+    .liquid-switcher-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .liquid-switcher-3 .liquid-pill-thumb {
+      width: calc((100% - 8px) / 3);
+    }
+    .liquid-switcher-3[data-active-index="1"] .liquid-pill-thumb {
+      transform: translateX(100%);
+    }
+    .liquid-switcher-3[data-active-index="2"] .liquid-pill-thumb {
+      transform: translateX(200%);
+    }
     .liquid-switcher-btn {
       position: relative;
       z-index: 1;
@@ -357,7 +369,7 @@
         </svg>
         <div class="min-w-0">
           <span class="tabular-nums text-[10px] font-bold uppercase tracking-widest text-[#0090e7]">SYSTEM BOOTSTRAP</span>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">G.A.M.M.A. // TERMINAL INITIALIZATION</h1>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">S.H.A.K.U.N.I. // TERMINAL INITIALIZATION</h1>
         </div>
       </div>
 
@@ -431,7 +443,7 @@
   </main>
 
   <!-- =========================================================
-       2. MAIN G.A.M.M.A. HUD
+       2. MAIN S.H.A.K.U.N.I. HUD
        ========================================================= -->
   <div id="hudShell" class="hidden relative z-10 mx-auto max-w-7xl px-3 py-3.5 sm:px-6 sm:py-5 space-y-3.5">
 
@@ -446,15 +458,15 @@
           <circle class="arc-reactor-core" cx="32" cy="32" r="8" fill="var(--reactor-color)" />
         </svg>
         <div class="flex items-center gap-2 min-w-0">
-          <h1 class="text-base sm:text-lg font-extrabold tracking-wider text-white">G.A.M.M.A.</h1>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-wider text-white">S.H.A.K.U.N.I.</h1>
           <span id="hudModeDot" class="h-2 w-2 rounded-full bg-[#0090e7]" title="Status"></span>
         </div>
       </div>
 
       <!-- 6 High-Contrast Icon-Only Controls -->
       <div class="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
-        <!-- 1. Microphone (Talk to G.A.M.M.A.) -->
-        <button id="headerMicBtn" type="button" aria-label="Talk to G.A.M.M.A." title="Talk to G.A.M.M.A."
+        <!-- 1. Microphone (Talk to S.H.A.K.U.N.I.) -->
+        <button id="headerMicBtn" type="button" aria-label="Talk to S.H.A.K.U.N.I." title="Talk to S.H.A.K.U.N.I."
           class="hud-icon-btn hud-icon-off">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
@@ -505,8 +517,8 @@
           </svg>
         </button>
 
-        <!-- 5. AI Advisor Drawer (G.A.M.M.A. Q&A) -->
-        <button id="openGeminiDrawerBtn" type="button" aria-label="G.A.M.M.A. Q&amp;A" title="G.A.M.M.A. Q&amp;A"
+        <!-- 5. AI Advisor Drawer (S.H.A.K.U.N.I. Q&A) -->
+        <button id="openGeminiDrawerBtn" type="button" aria-label="S.H.A.K.U.N.I. Q&amp;A" title="S.H.A.K.U.N.I. Q&amp;A"
           class="hud-icon-btn hud-icon-off">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -605,8 +617,25 @@
       <div id="trackerPanelLiquidBar" class="liquid-tracking-bar"></div>
     </section>
 
-    <!-- Clean Single-Row Control Toolbar: Sport Switcher + Load Button -->
+    <!-- Clean Control Toolbar: Engine Switcher + Sport Switcher + Load Button -->
     <section class="corona-card p-3.5 sm:p-4 space-y-3">
+      <!-- Engine Selector Pill Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+        <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 shrink-0">DATA ENGINE</span>
+        <div id="engineSwitcher" class="liquid-switcher liquid-switcher-3 flex-1" data-active-index="0" role="tablist" aria-label="Data Engine">
+          <div class="liquid-pill-thumb bg-[#0090e7]"></div>
+          <button type="button" data-engine-mode="auto" class="liquid-switcher-btn text-[11px] sm:text-xs font-extrabold text-white">
+            AUTO FAILOVER
+          </button>
+          <button type="button" data-engine-mode="sportapi7" class="liquid-switcher-btn text-[11px] sm:text-xs font-extrabold text-slate-400">
+            SPORTAPI7
+          </button>
+          <button type="button" data-engine-mode="the_odds_api" class="liquid-switcher-btn text-[11px] sm:text-xs font-extrabold text-slate-400">
+            THE ODDS API
+          </button>
+        </div>
+      </div>
+
       <div class="grid grid-cols-12 gap-2 items-center">
         <!-- Liquid Sport Switcher -->
         <div class="col-span-7 sm:col-span-8">
@@ -673,7 +702,7 @@
         </button>
       </div>
       <div id="activityLog" class="max-h-36 overflow-y-auto space-y-1 tabular-nums text-[11px] text-slate-400">
-        <div class="text-slate-500">G.A.M.M.A. HUD online.</div>
+        <div class="text-slate-500">S.H.A.K.U.N.I. HUD online.</div>
       </div>
     </section>
   </div>
@@ -756,10 +785,10 @@
         </div>
 
         <div>
-          <label for="modalTheOddsKey" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">The Odds API Key (Backup)</label>
+          <label for="modalTheOddsKey" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">THE ODDS API KEY (BACKUP)</label>
           <div class="relative">
-            <input id="modalTheOddsKey" type="password" autocomplete="off"
-              class="w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3 py-2.5 pr-16 text-base text-white focus:border-[#0090e7] focus:outline-none" />
+            <input id="modalTheOddsKey" type="password" autocomplete="off" placeholder="Enter The Odds API Key..."
+              class="w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3 py-2.5 pr-16 text-base text-white placeholder-slate-500 focus:border-[#0090e7] focus:outline-none" />
             <button type="button" data-toggle-secret="modalTheOddsKey"
               class="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-slate-400 hover:text-white min-h-[44px]">Show</button>
           </div>
@@ -786,10 +815,10 @@
   </div>
 
   <!-- =========================================================
-       4. G.A.M.M.A. VOICE + GEMINI Q&A BOTTOM-SHEET DRAWER
+       4. S.H.A.K.U.N.I. VOICE + GEMINI Q&A BOTTOM-SHEET DRAWER
        ========================================================= -->
   <div id="geminiDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end justify-center">
-    <section id="geminiDrawerPanel" role="dialog" aria-modal="true" aria-label="G.A.M.M.A. Odds Advisor"
+    <section id="geminiDrawerPanel" role="dialog" aria-modal="true" aria-label="S.H.A.K.U.N.I. Odds Advisor"
       class="drawer-panel corona-card w-full max-w-2xl max-h-[85vh] flex flex-col rounded-b-none rounded-t-2xl border-b-0 shadow-2xl overflow-hidden">
 
       <!-- Drawer Header -->
@@ -798,7 +827,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span class="text-sm font-extrabold text-white">✨ G.A.M.M.A. Advisor</span>
+              <span class="text-sm font-extrabold text-white">✨ S.H.A.K.U.N.I. Advisor</span>
               <span id="geminiModelBadge" class="tabular-nums rounded bg-[#8f5fe8]/20 border border-[#8f5fe8]/40 px-1.5 py-0.5 text-[10px] font-bold text-[#d4c2ff]">
                 gemini-3.5-flash-lite • v3.5-lite
               </span>
@@ -809,7 +838,7 @@
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <button id="drawerMicBtn" type="button" aria-label="Talk to G.A.M.M.A." title="Talk to G.A.M.M.A."
+            <button id="drawerMicBtn" type="button" aria-label="Talk to S.H.A.K.U.N.I." title="Talk to S.H.A.K.U.N.I."
               class="hud-icon-btn hud-icon-off">
               <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
@@ -841,7 +870,7 @@
       <!-- Scrollable Chat History -->
       <div id="geminiChatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#0f1015]/80">
         <div class="text-xs text-slate-500 text-center py-6">
-          Tap <strong class="text-[#d4c2ff]">✨ Ask Gemini</strong> on any card or the mic icon to speak directly with G.A.M.M.A.
+          Tap <strong class="text-[#d4c2ff]">✨ Ask Gemini</strong> on any card or the mic icon to speak directly with S.H.A.K.U.N.I.
         </div>
       </div>
 
@@ -867,7 +896,7 @@
         </div>
 
         <form id="geminiChatForm" class="flex items-center gap-2">
-          <input id="geminiChatInput" type="text" placeholder="Ask G.A.M.M.A. about odds or timing..."
+          <input id="geminiChatInput" type="text" placeholder="Ask S.H.A.K.U.N.I. about odds or timing..."
             class="min-h-[44px] flex-1 min-w-0 rounded-xl border border-[#2a3038] bg-[#0f1015] px-3.5 py-2 text-base text-white placeholder-slate-500 focus:border-[#8f5fe8] focus:outline-none" />
           <button id="geminiSendBtn" type="submit"
             class="btn-liquid min-h-[44px] shrink-0 rounded-xl bg-[#8f5fe8] hover:bg-[#9f74f0] disabled:opacity-50 px-4 py-2 text-xs font-extrabold text-white">
@@ -879,9 +908,9 @@
   </div>
 
   <!-- =========================================================
-       5. DEDICATED LIVE G.A.M.M.A. VOICE ASSISTANT WINDOW
+       5. DEDICATED LIVE S.H.A.K.U.N.I. VOICE ASSISTANT WINDOW
        ========================================================= -->
-  <div id="liveCallOverlay" role="dialog" aria-modal="true" aria-label="Live G.A.M.M.A. Voice Window"
+  <div id="liveCallOverlay" role="dialog" aria-modal="true" aria-label="Live S.H.A.K.U.N.I. Voice Window"
     class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md px-3 py-4">
     <section class="w-full max-w-md rounded-2xl border border-[#2c2e33] bg-[#191c24]/90 backdrop-blur-xl p-5 sm:p-6 shadow-2xl space-y-5">
       <!-- Top Bar with Top-Right X Close Button -->
@@ -889,7 +918,7 @@
         <div class="flex items-center gap-2">
           <span class="h-2 w-2 rounded-full bg-[#0090e7] animate-pulse"></span>
           <span class="tabular-nums text-xs font-extrabold uppercase tracking-widest text-slate-300">
-            LIVE G.A.M.M.A. VOICE
+            LIVE S.H.A.K.U.N.I. VOICE
           </span>
         </div>
         <button id="endLiveCallBtn" type="button" aria-label="Close Live Voice Window" title="Close Live Voice Window"
@@ -914,7 +943,7 @@
         </span>
       </div>
 
-      <!-- Live Real-Time Caption Box (User Speech + Gamma Reply) -->
+      <!-- Live Real-Time Caption Box (User Speech + Shakuni Reply) -->
       <div class="corona-well p-3.5 space-y-2.5 min-h-[112px]">
         <div>
           <div class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-0.5">YOU</div>
@@ -924,8 +953,8 @@
         </div>
         <div class="border-t border-[#2a3038]"></div>
         <div>
-          <div class="text-[10px] font-bold uppercase tracking-widest text-[#0090e7] mb-0.5">G.A.M.M.A.</div>
-          <p id="liveCallGammaCaption" class="text-xs sm:text-sm font-medium text-slate-300 leading-snug break-words">
+          <div class="text-[10px] font-bold uppercase tracking-widest text-[#0090e7] mb-0.5">S.H.A.K.U.N.I.</div>
+          <p id="liveCallShakuniCaption" class="text-xs sm:text-sm font-medium text-slate-300 leading-snug break-words">
             Standing by, Sir.
           </p>
         </div>
@@ -943,10 +972,12 @@
         geminiApiKey: 'gemini_api_key',
         telegramBotToken: 'telegram_bot_token',
         telegramChatId: 'telegram_chat_id',
-        theOddsApiKey: 'the_odds_api_key',
+        theOddsApiKey: 'itrack_odds_api_key',
+        legacyOddsApiKey: 'the_odds_api_key',
+        engineMode: 'itrack_engine',
         setupComplete: 'terminal_setup_complete',
         voiceEnabled: 'jarvis_voice_enabled',
-        voiceName: 'gamma_voice_name',
+        voiceName: 'shakuni_voice_name',
         sport: 'odds_tracker_sport',
         legacySettings: 'cricket_odds_tracker_settings_v1',
       };
@@ -958,7 +989,8 @@
       const ODDS_API_BASE = 'https://api.the-odds-api.com/v4';
       const EDGE_TTS_CDN_URL = 'https://cdn.jsdelivr.net/npm/edge-tts-universal/dist/browser.js';
       const EDGE_TTS_TIMEOUT_MS = 2500;
-      const TTS_SAFETY_FALLBACK_MS = 6000;
+      const TTS_SAFETY_FALLBACK_MS = 45000;
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       const DEFAULT_VOICE_PERSONA = 'en-GB-RyanNeural';
       const GEMINI_PRIMARY_MODEL = 'gemini-3.5-flash-lite';
       const GEMINI_FALLBACK_CHAIN = [
@@ -967,19 +999,19 @@
       ];
       const GEMINI_FAST_TIMEOUT_MS = 20000;
 
-      const GAMMA_QA_SYSTEM_INSTRUCTION =
-        "You are Gamma, a sharp, composed British tactical AI assistant. Address the user strictly as 'Sir' or 'Boss' in a calm, concise British tactical tone. Never use their first name. Real-time British voice synthesis is active and your replies are automatically spoken aloud to the user. Never claim to be restricted to text telemetry, never say you lack audio output, and never ask the user to activate audio controls. Keep responses concise (2 to 4 crisp sentences, plain spoken words with zero markdown symbols or asterisks so text-to-speech reads cleanly), include implied probability math (1 / decimal_odds) when odds are present, and end with a clear tactical call (Enter now or Hold for drift).";
+      const SHAKUNI_QA_SYSTEM_INSTRUCTION =
+        "You are S.H.A.K.U.N.I. (pronounced 'Shakuni'), a sharp, composed British tactical sports-odds intelligence AI. Address the user strictly as 'Sir' or 'Boss' in a calm, concise British tactical tone. Never use their first name. Real-time British voice synthesis is active and your replies are automatically spoken aloud to the user. Never claim to be restricted to text telemetry, never say you lack audio output, and never ask the user to activate audio controls. Keep responses concise (2 to 4 crisp sentences, plain spoken words with zero markdown symbols or asterisks so text-to-speech reads cleanly), include implied probability math (1 / decimal_odds) when odds are present, and end with a clear tactical call (Enter now or Hold for drift).";
 
       const VOICE_RAPID_SYSTEM_INSTRUCTION =
-        "You are Gamma, a sharp, composed British tactical AI assistant. Address the user strictly as 'Sir' or 'Boss' in a calm, concise British tactical tone. Never use their first name. Real-time British voice synthesis is active and your replies are automatically spoken aloud to the user. Never claim to be restricted to text telemetry, never say you cannot speak, and never ask the user to activate audio controls. Answer immediately in 2 crisp spoken sentences with zero markdown symbols, asterisks, or bullet lists. Use the live match summary and decimal odds (implied probability = 1 / decimal_odds) when relevant, and give a clear tactical call.";
+        "You are S.H.A.K.U.N.I. (pronounced 'Shakuni'), a sharp, composed British tactical sports-odds intelligence AI. Address the user strictly as 'Sir' or 'Boss' in a calm, concise British tactical tone. Never use their first name. Real-time British voice synthesis is active and your replies are automatically spoken aloud to the user. Never claim to be restricted to text telemetry, never say you cannot speak, and never ask the user to activate audio controls. Answer immediately in 2 crisp spoken sentences with zero markdown symbols, asterisks, or bullet lists. Use the live match summary and decimal odds (implied probability = 1 / decimal_odds) when relevant, and give a clear tactical call.";
 
-      const INITIAL_GAMMA_QA_PROMPT =
+      const INITIAL_SHAKUNI_QA_PROMPT =
         'Analyze this matchup and current decimal odds. Give the implied probability, assess whether this price is strong value or risky timing right now, and give your tactical call.';
 
-      const GAMMA_TELEGRAM_SYSTEM_INSTRUCTION = [
-        "You are Gamma, an ultra-sharp, calm, composed British tactical AI assistant. Address the user strictly as 'Sir' or 'Boss' in a calm, concise British tactical tone. Never use their first name.",
+      const SHAKUNI_TELEGRAM_SYSTEM_INSTRUCTION = [
+        "You are S.H.A.K.U.N.I. (pronounced 'Shakuni'), an ultra-sharp, calm, composed British tactical sports-odds intelligence AI. Address the user strictly as 'Sir' or 'Boss' in a calm, concise British tactical tone. Never use their first name.",
         'Style & Formatting Rules:',
-        '- MANDATORY OPENING: Every single message MUST start on the very first line with a fresh, dynamic, creative greeting addressing "Sir" or "Boss" (e.g., "Good afternoon, Boss — Gamma online.", "Heads up, Sir — telemetry lock confirmed.", "At your service, Boss — entry window is wide open."). Never repeat canned phrasing.',
+        '- MANDATORY OPENING: Every single message MUST start on the very first line with a fresh, dynamic, creative greeting addressing "Sir" or "Boss" (e.g., "Good afternoon, Boss — S.H.A.K.U.N.I. online.", "Heads up, Sir — telemetry lock confirmed.", "At your service, Boss — entry window is wide open."). Never repeat canned phrasing.',
         '- Format using ONLY Telegram-compatible HTML tags: <b>, <i>, <code>, <blockquote>. NEVER use Markdown (*, **, #, `).',
         '- Keep the message crisp (3 to 5 short lines) so it reads effortlessly on a mobile lock screen.',
         '- For Target Hit alerts: include the match name, selection, implied win probability, the highlighted monospace odds pill (<blockquote>🎯 Live Odds: <code><b>{currentOdds}</b></code>  |  Target: <code><b>{targetOdds}</b></code></blockquote>), and a sharp tactical entry callout.',
@@ -990,7 +1022,9 @@
 
       // ---------- Application State ----------
       const state = {
-        activeEngine: 'sportapi7', // 'sportapi7' | 'the_odds_api' (smart auto-routed)
+        engineMode: 'auto', // 'auto' | 'sportapi7' | 'the_odds_api'
+        activeEngine: 'sportapi7', // 'sportapi7' | 'the_odds_api'
+        isAutoFailoverActive: false,
         sport: 'cricket',
         matches: [],
         lastInteractedMatchId: null,
@@ -1010,6 +1044,7 @@
           isListening: false,
           isThinking: false,
           isSpeaking: false,
+          playbackToken: 0,
           recognition: null,
           restartTimer: null,
           ttsSafetyTimer: null,
@@ -1092,6 +1127,7 @@
         trackerPanelLiquidBar: document.getElementById('trackerPanelLiquidBar'),
         stopTrackingBtn: document.getElementById('stopTrackingBtn'),
 
+        engineSwitcher: document.getElementById('engineSwitcher'),
         sportSwitcher: document.getElementById('sportSwitcher'),
         loadMatchesBtn: document.getElementById('loadMatchesBtn'),
         loadMatchesBtnText: document.getElementById('loadMatchesBtnText'),
@@ -1125,7 +1161,7 @@
         liveCallReactorSvg: document.getElementById('liveCallReactorSvg'),
         liveCallStatusPill: document.getElementById('liveCallStatusPill'),
         liveCallUserCaption: document.getElementById('liveCallUserCaption'),
-        liveCallGammaCaption: document.getElementById('liveCallGammaCaption'),
+        liveCallShakuniCaption: document.getElementById('liveCallShakuniCaption'),
         endLiveCallBtn: document.getElementById('endLiveCallBtn'),
 
         geminiDrawerBackdrop: document.getElementById('geminiDrawerBackdrop'),
@@ -1221,7 +1257,7 @@
         const entry = document.createElement('div');
         entry.className = colorMap[level] || 'text-slate-400';
         entry.textContent = `[${time}] ${message}`;
-        if (el.activityLog.firstElementChild?.textContent === 'G.A.M.M.A. HUD online.') {
+        if (el.activityLog.firstElementChild?.textContent === 'S.H.A.K.U.N.I. HUD online.') {
           el.activityLog.innerHTML = '';
         }
         el.activityLog.prepend(entry);
@@ -1299,6 +1335,10 @@
 
       function migrateLegacyCredentialsIfNeeded() {
         try {
+          const legacyOddsKey = localStorage.getItem(STORAGE_KEYS.legacyOddsApiKey);
+          if (!localStorage.getItem(STORAGE_KEYS.theOddsApiKey) && legacyOddsKey) {
+            localStorage.setItem(STORAGE_KEYS.theOddsApiKey, String(legacyOddsKey).trim());
+          }
           const legacyRaw = localStorage.getItem(STORAGE_KEYS.legacySettings);
           if (!legacyRaw) return;
           const legacy = JSON.parse(legacyRaw);
@@ -1315,12 +1355,13 @@
       }
 
       function getCredentials() {
+        const storedOddsKey = localStorage.getItem(STORAGE_KEYS.theOddsApiKey) || localStorage.getItem(STORAGE_KEYS.legacyOddsApiKey) || '';
         return {
           rapidApiKey: (localStorage.getItem(STORAGE_KEYS.rapidApiKey) || '').trim(),
           geminiApiKey: (localStorage.getItem(STORAGE_KEYS.geminiApiKey) || '').trim(),
           telegramBotToken: (localStorage.getItem(STORAGE_KEYS.telegramBotToken) || '').trim(),
           telegramChatId: (localStorage.getItem(STORAGE_KEYS.telegramChatId) || '').trim(),
-          theOddsApiKey: (localStorage.getItem(STORAGE_KEYS.theOddsApiKey) || '').trim(),
+          theOddsApiKey: storedOddsKey.trim(),
         };
       }
 
@@ -1339,12 +1380,19 @@
         return !setupDone && !rapidApiKey && !theOddsApiKey;
       }
 
+      function resolveActiveEngineForMode() {
+        if (state.engineMode === 'sportapi7') return 'sportapi7';
+        if (state.engineMode === 'the_odds_api') return 'the_odds_api';
+        const creds = getCredentials();
+        return creds.rapidApiKey ? 'sportapi7' : creds.theOddsApiKey ? 'the_odds_api' : 'sportapi7';
+      }
+
       function enterHudView() {
         el.setupGate.classList.add('hidden');
         el.hudShell.classList.remove('hidden');
 
-        const creds = getCredentials();
-        state.activeEngine = creds.rapidApiKey ? 'sportapi7' : creds.theOddsApiKey ? 'the_odds_api' : 'sportapi7';
+        state.activeEngine = resolveActiveEngineForMode();
+        state.isAutoFailoverActive = false;
         updateSwitchersUI();
         updateKPIs();
       }
@@ -1402,6 +1450,33 @@
           btn.className = `liquid-switcher-btn text-[11px] sm:text-sm font-extrabold ${active ? 'text-black' : 'text-slate-400 hover:text-white'}`;
         });
         el.loadMatchesBtnText.textContent = isTennis ? 'LOAD TENNIS' : 'LOAD CRICKET';
+
+        if (el.engineSwitcher) {
+          const engineIdx = state.engineMode === 'sportapi7' ? '1' : state.engineMode === 'the_odds_api' ? '2' : '0';
+          el.engineSwitcher.setAttribute('data-active-index', engineIdx);
+          const thumb = el.engineSwitcher.querySelector('.liquid-pill-thumb');
+          if (thumb) {
+            thumb.className = `liquid-pill-thumb ${state.engineMode === 'the_odds_api' ? 'bg-[#00d25b]' : 'bg-[#0090e7]'}`;
+          }
+          el.engineSwitcher.querySelectorAll('[data-engine-mode]').forEach((btn) => {
+            const mode = btn.getAttribute('data-engine-mode');
+            const active = mode === state.engineMode;
+            const activeTextCls = state.engineMode === 'the_odds_api' ? 'text-black' : 'text-white';
+            btn.className = `liquid-switcher-btn text-[11px] sm:text-xs font-extrabold ${active ? activeTextCls : 'text-slate-400 hover:text-white'}`;
+          });
+        }
+      }
+
+      function setEngineMode(mode) {
+        if (mode !== 'auto' && mode !== 'sportapi7' && mode !== 'the_odds_api') return;
+        state.engineMode = mode;
+        localStorage.setItem(STORAGE_KEYS.engineMode, mode);
+        state.isAutoFailoverActive = false;
+        state.activeEngine = resolveActiveEngineForMode();
+        updateSwitchersUI();
+        updateKPIs();
+        const label = mode === 'auto' ? 'AUTO FAILOVER' : mode === 'sportapi7' ? 'SPORTAPI7' : 'THE ODDS API';
+        addLog(`Data engine switched to ${label}.`, 'info');
       }
 
       function updateKPIs() {
@@ -1415,9 +1490,12 @@
         if (state.activeEngine === 'sportapi7') {
           el.kpiEngine.textContent = 'SPORTAPI7';
           el.kpiEngine.className = 'mt-1 text-base sm:text-lg font-bold text-[#0090e7] tabular-nums truncate';
+          el.kpiEngine.title = 'SportAPI7 (RapidAPI)';
         } else {
-          el.kpiEngine.textContent = state.creditsRemaining !== null ? `BACKUP (${state.creditsRemaining})` : 'ODDS API BACKUP';
-          el.kpiEngine.className = 'mt-1 text-base sm:text-lg font-bold text-[#ffab00] tabular-nums truncate';
+          el.kpiEngine.textContent = 'THE ODDS API (BACKUP)';
+          const toneCls = state.isAutoFailoverActive ? 'text-[#ffab00]' : 'text-[#00d25b]';
+          el.kpiEngine.className = `mt-1 text-base sm:text-lg font-bold ${toneCls} tabular-nums truncate`;
+          el.kpiEngine.title = state.creditsRemaining !== null ? `The Odds API credits remaining: ${state.creditsRemaining}` : 'The Odds API';
         }
       }
 
@@ -1535,7 +1613,7 @@
 
       // ---------- Free British Neural TTS (Edge TTS + Browser Fallback) & Live Call HUD ----------
 
-      function resolveGammaBrowserVoice() {
+      function resolveShakuniBrowserVoice() {
         if (!('speechSynthesis' in window)) return null;
         const voices = window.speechSynthesis.getVoices() || [];
         if (voices.length === 0) return null;
@@ -1577,8 +1655,11 @@
         }
       }
 
+      let isAiSpeaking = false;
+
       function setLiveCallPhase(phase, captionText = null, isError = false) {
         if (!state.voice.isLiveCallActive) return;
+        if (isAiSpeaking && phase !== 'speaking' && phase !== 'error') return;
 
         el.liveCallOverlay.classList.remove('hidden');
 
@@ -1601,8 +1682,8 @@
           el.liveCallStatusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#0090e7]/50 bg-[#0090e7]/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#0090e7]';
           el.liveCallStatusPill.innerHTML = '<span class="h-2 w-2 rounded-full bg-[#0090e7] animate-pulse"></span>SPEAKING...';
           if (captionText !== null) {
-            el.liveCallGammaCaption.textContent = captionText;
-            el.liveCallGammaCaption.className = isError
+            el.liveCallShakuniCaption.textContent = captionText;
+            el.liveCallShakuniCaption.className = isError
               ? 'text-xs sm:text-sm font-semibold text-[#fc424a] leading-snug break-words'
               : 'text-xs sm:text-sm font-medium text-slate-300 leading-snug break-words';
           }
@@ -1611,24 +1692,32 @@
           el.liveCallStatusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#fc424a]/70 bg-[#fc424a]/20 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#fc424a]';
           el.liveCallStatusPill.innerHTML = '<span class="h-2 w-2 rounded-full bg-[#fc424a]"></span>ERROR';
           if (captionText !== null) {
-            el.liveCallGammaCaption.textContent = captionText;
-            el.liveCallGammaCaption.className = 'text-xs sm:text-sm font-semibold text-[#fc424a] leading-snug break-words';
+            el.liveCallShakuniCaption.textContent = captionText;
+            el.liveCallShakuniCaption.className = 'text-xs sm:text-sm font-semibold text-[#fc424a] leading-snug break-words';
           }
         }
       }
 
       function stripSpeechSymbols(text) {
         return String(text ?? '')
-          .replace(/G\.A\.M\.M\.A\.?/gi, 'Gamma')
           .replace(/<[^>]*>/g, ' ')
           .replace(/[*_`#<>]/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
       }
 
-      function stopAllGammaAudio() {
+      function stopAllShakuniAudio() {
+        state.voice.playbackToken += 1;
         clearTimeout(state.voice.ttsSafetyTimer);
         state.voice.ttsSafetyTimer = null;
+        if (window._activeUtterance) {
+          try {
+            window._activeUtterance.onstart = null;
+            window._activeUtterance.onend = null;
+            window._activeUtterance.onerror = null;
+          } catch (_) {}
+          window._activeUtterance = null;
+        }
         if ('speechSynthesis' in window) {
           try {
             window.speechSynthesis.cancel();
@@ -1647,6 +1736,7 @@
           try { URL.revokeObjectURL(state.voice.currentAudioUrl); } catch (_) {}
           state.voice.currentAudioUrl = null;
         }
+        isAiSpeaking = false;
         state.voice.isSpeaking = false;
       }
 
@@ -1701,25 +1791,40 @@
       }
 
       function scheduleNextLiveCallListen() {
-        if (!state.voice.isLiveCallActive) return;
+        if (!state.voice.isLiveCallActive || isAiSpeaking || state.voice.isSpeaking || state.voice.isThinking) return;
         clearTimeout(state.voice.restartTimer);
         state.voice.restartTimer = setTimeout(() => {
-          if (state.voice.isLiveCallActive && !state.voice.isListening && !state.voice.isThinking && !state.voice.isSpeaking) {
+          if (state.voice.isLiveCallActive && !state.voice.isListening && !state.voice.isThinking && !isAiSpeaking && !state.voice.isSpeaking) {
             startVoiceRecognition(true);
           }
         }, 250);
       }
 
-      function speakBrowserFallback(cleanSpoken, { allowLiveCallContinue = false, isError = false } = {}) {
+      function speakBrowserFallback(cleanSpoken, { allowLiveCallContinue = false, isError = false, playbackToken = state.voice.playbackToken, captionText = cleanSpoken } = {}) {
+        const ttsText = String(cleanSpoken ?? '')
+          .replace(/S\.H\.A\.K\.U\.N\.I\.?/gi, 'Shakuni')
+          .replace(/\bSHAKUNI\b/g, 'Shakuni');
+        isAiSpeaking = true;
+        state.voice.isSpeaking = true;
+        setHudState('speaking');
         if (state.voice.isLiveCallActive) {
-          setLiveCallPhase(isError ? 'error' : 'speaking', cleanSpoken, isError);
+          setLiveCallPhase(isError ? 'error' : 'speaking', captionText, isError);
         }
 
         if (!('speechSynthesis' in window)) {
+          isAiSpeaking = false;
           state.voice.isSpeaking = false;
-          if (allowLiveCallContinue) scheduleNextLiveCallListen();
+          const baseMode = state.tracking.status === 'TRACKING' ? 'scanning' : state.tracking.status === 'TARGET_HIT' ? 'target_hit' : 'standby';
+          setHudState(baseMode);
+          if (allowLiveCallContinue && state.voice.isLiveCallActive && !state.voice.isListening && !state.voice.isThinking) {
+            startVoiceRecognition(true);
+          }
           return;
         }
+
+        const sentences = (ttsText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [ttsText])
+          .map((s) => s.trim())
+          .filter(Boolean);
 
         let settled = false;
         const finishSpeech = (isErr = false) => {
@@ -1727,47 +1832,92 @@
           settled = true;
           clearTimeout(state.voice.ttsSafetyTimer);
           state.voice.ttsSafetyTimer = null;
+          window._activeUtterance = null;
+          if (playbackToken !== state.voice.playbackToken) return;
+          isAiSpeaking = false;
           state.voice.isSpeaking = false;
           const baseMode = state.tracking.status === 'TRACKING' ? 'scanning' : state.tracking.status === 'TARGET_HIT' ? 'target_hit' : 'standby';
           setHudState(baseMode);
-          if (allowLiveCallContinue && state.voice.isLiveCallActive) {
-            scheduleNextLiveCallListen();
-          }
           if (isErr) {
             addLog('Browser speechSynthesis did not complete cleanly.', 'warn');
           }
+          if (allowLiveCallContinue && state.voice.isLiveCallActive && !state.voice.isListening && !state.voice.isThinking) {
+            startVoiceRecognition(true);
+          }
         };
 
-        // 6s safety fallback in case mobile Chrome stalls speechSynthesis onend
-        clearTimeout(state.voice.ttsSafetyTimer);
-        state.voice.ttsSafetyTimer = setTimeout(() => finishSpeech(false), TTS_SAFETY_FALLBACK_MS);
+        if (sentences.length === 0) {
+          finishSpeech(false);
+          return;
+        }
 
         try {
-          window.speechSynthesis.cancel();
-          const utterance = new SpeechSynthesisUtterance(cleanSpoken);
-          const voice = state.voice.selectedVoice || resolveGammaBrowserVoice();
-          if (voice) {
-            utterance.voice = voice;
-            utterance.lang = voice.lang || 'en-GB';
-          } else {
-            utterance.lang = 'en-GB';
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
           }
-          utterance.pitch = 0.88;
-          utterance.rate = 1.02;
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
 
-          utterance.onstart = () => {
-            state.voice.isSpeaking = true;
-            setHudState('speaking');
-            if (state.voice.isLiveCallActive) {
-              setLiveCallPhase(isError ? 'error' : 'speaking', cleanSpoken, isError);
+          let sentenceIndex = 0;
+          const speakNextSentence = () => {
+            if (settled || playbackToken !== state.voice.playbackToken) return;
+            if (sentenceIndex >= sentences.length) {
+              finishSpeech(false);
+              return;
             }
+
+            const sentenceText = sentences[sentenceIndex++];
+            const utterance = new SpeechSynthesisUtterance(sentenceText);
+            const voice = state.voice.selectedVoice || resolveShakuniBrowserVoice();
+            if (voice) {
+              utterance.voice = voice;
+              utterance.lang = voice.lang || 'en-GB';
+            } else {
+              utterance.lang = 'en-GB';
+            }
+            utterance.pitch = 0.88;
+            utterance.rate = 1.02;
+
+            // Keep active utterance referenced on window so Chrome's GC does not kill audio mid-sentence
+            window._activeUtterance = utterance;
+
+            // Generous 45s safety fallback only if the audio engine hangs
+            clearTimeout(state.voice.ttsSafetyTimer);
+            state.voice.ttsSafetyTimer = setTimeout(() => {
+              addLog('Speech synthesis safety timeout (45s) reached.', 'warn');
+              finishSpeech(false);
+            }, TTS_SAFETY_FALLBACK_MS);
+
+            utterance.onstart = () => {
+              if (settled || playbackToken !== state.voice.playbackToken) return;
+              isAiSpeaking = true;
+              state.voice.isSpeaking = true;
+              setHudState('speaking');
+              if (state.voice.isLiveCallActive) {
+                setLiveCallPhase(isError ? 'error' : 'speaking', captionText, isError);
+              }
+            };
+
+            utterance.onend = () => {
+              if (settled || playbackToken !== state.voice.playbackToken) return;
+              if (sentenceIndex < sentences.length) {
+                speakNextSentence();
+              } else {
+                finishSpeech(false);
+              }
+            };
+
+            utterance.onerror = (evt) => {
+              if (settled || playbackToken !== state.voice.playbackToken) return;
+              if (evt?.error === 'canceled' || evt?.error === 'interrupted') return;
+              finishSpeech(true);
+            };
+
+            window.speechSynthesis.speak(utterance);
           };
 
-          utterance.onend = () => finishSpeech(false);
-          utterance.onerror = () => finishSpeech(true);
-
-          state.voice.isSpeaking = true;
-          window.speechSynthesis.speak(utterance);
+          speakNextSentence();
         } catch (synthErr) {
           addLog(`Browser speechSynthesis error (${synthErr?.message || synthErr}).`, 'warn');
           finishSpeech(true);
@@ -1777,32 +1927,46 @@
       async function speakText(rawText, { allowHandsFreeContinue = false, forceSpeak = false, isError = false } = {}) {
         const allowLiveCallContinue = Boolean(allowHandsFreeContinue || state.voice.isLiveCallActive);
         const mustSpeak = Boolean(forceSpeak || state.voice.enabled || state.voice.isLiveCallActive);
-        const cleanSpoken = stripSpeechSymbols(String(rawText ?? '').replace(/G\.A\.M\.M\.A\.?/gi, 'Gamma'));
+        const cleanCaption = stripSpeechSymbols(rawText);
+        const cleanSpoken = cleanCaption
+          .replace(/S\.H\.A\.K\.U\.N\.I\.?/gi, 'Shakuni')
+          .replace(/\bSHAKUNI\b/g, 'Shakuni');
 
-        if (state.voice.isLiveCallActive && cleanSpoken) {
-          setLiveCallPhase(isError ? 'error' : 'speaking', cleanSpoken, isError);
+        if (state.voice.isLiveCallActive && cleanCaption) {
+          setLiveCallPhase(isError ? 'error' : 'speaking', cleanCaption, isError);
         }
 
         if (!mustSpeak) {
           setHudState(state.tracking.status === 'TRACKING' ? 'scanning' : 'standby');
-          if (allowLiveCallContinue && state.voice.isLiveCallActive) {
+          if (allowLiveCallContinue && state.voice.isLiveCallActive && !isAiSpeaking && !state.voice.isListening && !state.voice.isThinking) {
             scheduleNextLiveCallListen();
           }
           return;
         }
 
         if (!cleanSpoken) {
-          if (allowLiveCallContinue && state.voice.isLiveCallActive) scheduleNextLiveCallListen();
+          if (allowLiveCallContinue && state.voice.isLiveCallActive && !isAiSpeaking && !state.voice.isListening && !state.voice.isThinking) {
+            scheduleNextLiveCallListen();
+          }
           return;
         }
 
-        stopAllGammaAudio();
+        stopAllShakuniAudio();
         clearTimeout(state.voice.restartTimer);
+        if (state.voice.recognition) {
+          try { state.voice.recognition.abort(); } catch (_) {}
+          state.voice.recognition = null;
+          state.voice.isListening = false;
+          updateVoiceControlsUI();
+        }
+
+        const playbackToken = state.voice.playbackToken;
         state.voice.isThinking = false;
+        isAiSpeaking = true;
         state.voice.isSpeaking = true;
         setHudState('speaking');
         if (state.voice.isLiveCallActive) {
-          setLiveCallPhase(isError ? 'error' : 'speaking', cleanSpoken, isError);
+          setLiveCallPhase(isError ? 'error' : 'speaking', cleanCaption, isError);
         }
 
         const voicePersona = state.voice.persona || DEFAULT_VOICE_PERSONA;
@@ -1817,6 +1981,8 @@
           ]);
           clearTimeout(timeoutId);
 
+          if (playbackToken !== state.voice.playbackToken) return;
+
           if (!audioBlob || audioBlob.size === 0) {
             throw new Error('Empty Edge TTS audio blob');
           }
@@ -1826,11 +1992,12 @@
             const audio = new Audio(url);
             state.voice.currentAudio = audio;
             state.voice.currentAudioUrl = url;
+            isAiSpeaking = true;
             state.voice.isSpeaking = true;
 
             setHudState('speaking');
             if (state.voice.isLiveCallActive) {
-              setLiveCallPhase(isError ? 'error' : 'speaking', cleanSpoken, isError);
+              setLiveCallPhase(isError ? 'error' : 'speaking', cleanCaption, isError);
             }
 
             let audioSettled = false;
@@ -1846,11 +2013,13 @@
                 try { URL.revokeObjectURL(url); } catch (_) {}
                 state.voice.currentAudioUrl = null;
               }
+              if (playbackToken !== state.voice.playbackToken) return;
+              isAiSpeaking = false;
               state.voice.isSpeaking = false;
               const baseMode = state.tracking.status === 'TRACKING' ? 'scanning' : state.tracking.status === 'TARGET_HIT' ? 'target_hit' : 'standby';
               setHudState(baseMode);
-              if (allowLiveCallContinue && state.voice.isLiveCallActive) {
-                scheduleNextLiveCallListen();
+              if (allowLiveCallContinue && state.voice.isLiveCallActive && !state.voice.isListening && !state.voice.isThinking) {
+                startVoiceRecognition(true);
               }
             };
 
@@ -1866,25 +2035,53 @@
                 state.voice.currentAudioUrl = null;
               }
               state.voice.currentAudio = null;
-              state.voice.isSpeaking = false;
-              speakBrowserFallback(cleanSpoken, { allowLiveCallContinue, isError });
+              if (playbackToken !== state.voice.playbackToken) return;
+              speakBrowserFallback(cleanSpoken, { allowLiveCallContinue, isError, playbackToken, captionText: cleanCaption });
             };
 
             await audio.play();
+            if (playbackToken !== state.voice.playbackToken) {
+              try {
+                audio.pause();
+                audio.src = '';
+              } catch (_) {}
+              if (state.voice.currentAudioUrl === url) {
+                try { URL.revokeObjectURL(url); } catch (_) {}
+                state.voice.currentAudioUrl = null;
+              }
+              return;
+            }
             clearTimeout(state.voice.ttsSafetyTimer);
-            state.voice.ttsSafetyTimer = setTimeout(() => finishAudioPlayback(), TTS_SAFETY_FALLBACK_MS);
+            state.voice.ttsSafetyTimer = setTimeout(() => {
+              addLog('Audio playback safety timeout (45s) reached.', 'warn');
+              finishAudioPlayback();
+            }, TTS_SAFETY_FALLBACK_MS);
           } catch (playErr) {
-            stopAllGammaAudio();
+            if (playbackToken !== state.voice.playbackToken) return;
+            if (state.voice.currentAudio) {
+              try {
+                state.voice.currentAudio.onended = null;
+                state.voice.currentAudio.onerror = null;
+                state.voice.currentAudio.pause();
+                state.voice.currentAudio.src = '';
+              } catch (_) {}
+              state.voice.currentAudio = null;
+            }
+            if (state.voice.currentAudioUrl) {
+              try { URL.revokeObjectURL(state.voice.currentAudioUrl); } catch (_) {}
+              state.voice.currentAudioUrl = null;
+            }
             addLog(`Audio playback fallback (${playErr?.message || playErr}).`, 'info');
-            speakBrowserFallback(cleanSpoken, { allowLiveCallContinue, isError });
+            speakBrowserFallback(cleanSpoken, { allowLiveCallContinue, isError, playbackToken, captionText: cleanCaption });
           }
         } catch (err) {
+          if (playbackToken !== state.voice.playbackToken) return;
           addLog(`Neural TTS fallback (${err.message}).`, 'info');
-          speakBrowserFallback(cleanSpoken, { allowLiveCallContinue, isError });
+          speakBrowserFallback(cleanSpoken, { allowLiveCallContinue, isError, playbackToken, captionText: cleanCaption });
         }
       }
 
-      function speakGamma(text, options) {
+      function speakShakuni(text, options) {
         return speakText(text, options);
       }
 
@@ -1913,11 +2110,16 @@
         ensureAudioContext();
         if ('speechSynthesis' in window) {
           try {
+            if (window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
+            }
             window.speechSynthesis.cancel();
             const silentUtterance = new SpeechSynthesisUtterance(' ');
             silentUtterance.volume = 0;
             silentUtterance.rate = 10;
+            window._activeUtterance = silentUtterance;
             window.speechSynthesis.speak(silentUtterance);
+            window.speechSynthesis.getVoices();
           } catch (_) {}
         }
         try {
@@ -1936,15 +2138,17 @@
       }
 
       async function openLiveVoiceWindow() {
-        // Force Voice/Speaker ON and unlock speechSynthesis/audio synchronously inside the click gesture
+        // Force Voice/Speaker ON and prime window.speechSynthesis inside the direct user click gesture
         state.voice.enabled = true;
         localStorage.setItem(STORAGE_KEYS.voiceEnabled, 'true');
-        unlockMobileAudio();
+        updateVoiceControlsUI();
+        if (!isAiSpeaking && !state.voice.isSpeaking) {
+          unlockMobileAudio();
+        }
         clearTimeout(state.voice.restartTimer);
 
         if (state.voice.isLiveCallActive) {
-          updateVoiceControlsUI();
-          if (!state.voice.isListening && !state.voice.isThinking && !state.voice.isSpeaking) {
+          if (!state.voice.isListening && !state.voice.isThinking && !isAiSpeaking && !state.voice.isSpeaking) {
             startVoiceRecognition(true);
           }
           return;
@@ -1955,12 +2159,14 @@
         state.voice.isThinking = false;
         updateVoiceControlsUI();
         el.liveCallOverlay.classList.remove('hidden');
-        el.liveCallGammaCaption.textContent = 'Standing by, Sir.';
-        el.liveCallGammaCaption.className = 'text-xs sm:text-sm font-medium text-slate-300 leading-snug break-words';
+        el.liveCallShakuniCaption.textContent = 'Standing by, Sir.';
+        el.liveCallShakuniCaption.className = 'text-xs sm:text-sm font-medium text-slate-300 leading-snug break-words';
         setLiveCallPhase('listening', 'Initializing microphone, Boss...');
 
-        await lockMicStreamOnce();
-        if (state.voice.isLiveCallActive) {
+        if (!isMobile) {
+          await lockMicStreamOnce();
+        }
+        if (state.voice.isLiveCallActive && !isAiSpeaking && !state.voice.isSpeaking) {
           startVoiceRecognition(true);
         }
       }
@@ -1981,7 +2187,7 @@
         }
         state.voice.isListening = false;
 
-        stopAllGammaAudio();
+        stopAllShakuniAudio();
         releaseMicStream();
 
         el.liveCallOverlay.classList.add('hidden');
@@ -2011,7 +2217,7 @@
 
       function normalizeVoiceTranscript(rawTranscript) {
         return String(rawTranscript ?? '')
-          .replace(/\b(?:karma|gama)\b/gi, 'G.A.M.M.A.')
+          .replace(/\b(shakuni|shakooni|shakunee|sacony|sakuni)\b/gi, 'S.H.A.K.U.N.I.')
           .replace(/\s+/g, ' ')
           .trim();
       }
@@ -2019,7 +2225,7 @@
       async function handleSpokenTranscript(rawTranscript, fromLiveCall = false) {
         const transcript = normalizeVoiceTranscript(rawTranscript);
         if (!transcript) return;
-        const lower = transcript.replace(/G\.A\.M\.M\.A\./gi, 'gamma').toLowerCase();
+        const lower = transcript.replace(/S\.H\.A\.K\.U\.N\.I\.?/gi, 'shakuni').toLowerCase();
         addLog(`Voice command: "${transcript}"`, 'info');
 
         if (
@@ -2027,8 +2233,8 @@
           lower.includes('stand down') ||
           lower.includes('stop listening') ||
           lower === 'thank you' ||
-          lower === 'thanks gamma' ||
-          lower.includes('thank you gamma')
+          lower === 'thanks shakuni' ||
+          lower.includes('thank you shakuni')
         ) {
           endLiveCall(true);
           return;
@@ -2059,7 +2265,7 @@
           }
 
           if (lower.includes('test alert')) {
-            await speakText('Initiating Gamma diagnostic alert, Sir.', { allowHandsFreeContinue: false });
+            await speakText('Initiating Shakuni diagnostic alert, Sir.', { allowHandsFreeContinue: false });
             await handleTestAlert();
             if (state.voice.isLiveCallActive) scheduleNextLiveCallListen();
             return;
@@ -2105,20 +2311,44 @@
           return;
         }
 
-        stopAllGammaAudio();
+        // Strict mic lock: never start SpeechRecognition while S.H.A.K.U.N.I. is thinking or speaking
+        if (isAiSpeaking || state.voice.isSpeaking || state.voice.isThinking) {
+          return;
+        }
+
         clearTimeout(state.voice.restartTimer);
 
         if (state.voice.isListening && state.voice.recognition) {
-          try { state.voice.recognition.stop(); } catch (_) {}
           return;
         }
 
         const recognition = new SpeechRecognition();
         recognition.lang = 'en-IN';
         recognition.interimResults = true;
-        recognition.continuous = false;
+        recognition.continuous = !isMobile;
 
         let finalTranscript = '';
+        let latestTranscript = '';
+        let lastLoggedTranscript = '';
+        let hasSubmitted = false;
+        let hadFatalError = false;
+
+        const submitTranscript = (rawText) => {
+          const cleaned = normalizeVoiceTranscript(rawText);
+          if (!cleaned || hasSubmitted) return;
+          hasSubmitted = true;
+          state.voice.isListening = false;
+          updateVoiceControlsUI();
+          try { recognition.stop(); } catch (_) {}
+
+          const inLiveCall = state.voice.isLiveCallActive || fromLiveCall;
+          handleSpokenTranscript(cleaned, inLiveCall).catch((err) => {
+            const errText = `Error: ${err?.message || String(err)}`;
+            if (state.voice.isLiveCallActive) {
+              setLiveCallPhase('error', errText, true);
+            }
+          });
+        };
 
         recognition.onstart = () => {
           state.voice.isListening = true;
@@ -2129,18 +2359,32 @@
 
         recognition.onresult = (event) => {
           let interim = '';
+          let gotFinal = false;
           for (let i = event.resultIndex; i < event.results.length; i++) {
             const res = event.results[i];
+            const chunk = res[0]?.transcript || '';
             if (res.isFinal) {
-              finalTranscript += res[0].transcript;
+              finalTranscript += chunk;
+              gotFinal = true;
             } else {
-              interim += res[0].transcript;
+              interim += chunk;
             }
           }
-          const caption = normalizeVoiceTranscript(finalTranscript || interim);
-          if (caption) {
-            setHudState('listening', `LISTENING: "${caption.toUpperCase()}"`);
-            setLiveCallPhase('listening', caption);
+
+          const combined = `${finalTranscript} ${interim}`.trim();
+          const normalized = normalizeVoiceTranscript(combined);
+          if (normalized) {
+            latestTranscript = normalized;
+            setHudState('listening', `LISTENING: "${latestTranscript.toUpperCase()}"`);
+            setLiveCallPhase('listening', latestTranscript);
+            if (latestTranscript !== lastLoggedTranscript) {
+              lastLoggedTranscript = latestTranscript;
+              addLog(`[Speech] Heard: "${latestTranscript}"`, 'info');
+            }
+          }
+
+          if (gotFinal && latestTranscript && !hasSubmitted) {
+            submitTranscript(latestTranscript);
           }
         };
 
@@ -2148,10 +2392,31 @@
           state.voice.isListening = false;
           updateVoiceControlsUI();
           const errCode = String(event.error || 'unknown');
+          const reasonMap = {
+            'not-allowed': 'not-allowed — Microphone permission denied or blocked by browser.',
+            'service-not-allowed': 'service-not-allowed — Speech recognition service blocked by browser.',
+            'audio-capture': 'audio-capture — No microphone detected or mic is busy in another app.',
+            network: 'network — Speech recognition requires an active internet connection.',
+            'no-speech': 'no-speech — No speech detected.',
+            aborted: 'aborted — Speech recognition stopped.',
+          };
+          const reasonMsg = reasonMap[errCode] || errCode;
 
           if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
-            addLog(`Microphone permission denied (${errCode}). Ending live call.`, 'error');
+            hadFatalError = true;
+            addLog(`[Speech] Error (${errCode}): ${reasonMsg}`, 'error');
             endLiveCall(false);
+            return;
+          }
+
+          if (errCode === 'audio-capture' || errCode === 'network') {
+            hadFatalError = true;
+            const baseMode = state.tracking.status === 'TRACKING' ? 'scanning' : 'standby';
+            setHudState(baseMode, `VOICE ERROR: ${errCode.toUpperCase()}`);
+            addLog(`[Speech] Error (${errCode}): ${reasonMsg}`, 'error');
+            if (state.voice.isLiveCallActive) {
+              setLiveCallPhase('error', `Speech error (${errCode}): ${reasonMsg}`, true);
+            }
             return;
           }
 
@@ -2162,7 +2427,7 @@
 
           const baseMode = state.tracking.status === 'TRACKING' ? 'scanning' : 'standby';
           setHudState(baseMode, `VOICE ERROR: ${errCode.toUpperCase()}`);
-          addLog(`Speech recognition error: ${errCode}`, 'warn');
+          addLog(`[Speech] Error (${errCode}): ${reasonMsg}`, 'warn');
         };
 
         recognition.onend = () => {
@@ -2170,17 +2435,12 @@
           state.voice.recognition = null;
           updateVoiceControlsUI();
 
-          if (finalTranscript.trim()) {
-            handleSpokenTranscript(finalTranscript.trim(), state.voice.isLiveCallActive || fromLiveCall).catch((err) => {
-              const errText = `Error: ${err?.message || String(err)}`;
-              if (state.voice.isLiveCallActive) {
-                setLiveCallPhase('error', errText, true);
-              }
-            });
-          } else if (state.voice.isLiveCallActive && !state.voice.isThinking && !state.voice.isSpeaking) {
-            // Auto-recover silently while Live Call HUD stays open
+          if (!hasSubmitted && latestTranscript.trim()) {
+            submitTranscript(latestTranscript);
+          } else if (!hasSubmitted && !hadFatalError && state.voice.isLiveCallActive && !state.voice.isThinking && !isAiSpeaking && !state.voice.isSpeaking) {
+            // Auto-recover silently while Live Call HUD stays open and S.H.A.K.U.N.I. is not speaking
             scheduleNextLiveCallListen();
-          } else {
+          } else if (!state.voice.isThinking && !isAiSpeaking && !state.voice.isSpeaking) {
             const baseMode = state.tracking.status === 'TRACKING' ? 'scanning' : 'standby';
             setHudState(baseMode);
           }
@@ -2191,15 +2451,16 @@
           recognition.start();
         } catch (err) {
           state.voice.isListening = false;
+          state.voice.recognition = null;
           updateVoiceControlsUI();
           addLog(`Could not start mic: ${err.message}`, 'error');
-          if (state.voice.isLiveCallActive) {
+          if (state.voice.isLiveCallActive && !isAiSpeaking && !state.voice.isSpeaking && !state.voice.isThinking) {
             scheduleNextLiveCallListen();
           }
         }
       }
 
-      // ---------- Browser Notification & Pure Gemini G.A.M.M.A. Telegram ----------
+      // ---------- Browser Notification & Pure Gemini S.H.A.K.U.N.I. Telegram ----------
 
       function updatePermissionBadge() {
         if (!('Notification' in window)) {
@@ -2313,7 +2574,7 @@
         return output.replace(/\n{3,}/g, '\n\n').trim();
       }
 
-      async function generateGammaTelegramMessage(matchData) {
+      async function generateShakuniTelegramMessage(matchData) {
         const sport = String(matchData?.sport || 'Sports');
         const tournament = String(matchData?.tournament || 'Tournament');
         const home = String(matchData?.home || 'Side A');
@@ -2329,12 +2590,12 @@
           : 'N/A';
 
         const fallbackMessage = isTest
-          ? `🤖 <b>Online and ready, Boss — G.A.M.M.A. active.</b>\nAll telemetry circuits, SportAPI7 feeds, and alert relays are armed.\n<blockquote>⚡ Status: <code><b>ONLINE // ALL SYSTEMS NOMINAL</b></code></blockquote>`
-          : `🤖 <b>Heads up, Sir — G.A.M.M.A. lock confirmed.</b>\n<b>${escapeHtml(home)} vs ${escapeHtml(away)}</b> (${escapeHtml(sport)})\nPick: <b>${escapeHtml(selection)}</b> • Win Prob: <code><b>${escapeHtml(impliedWinProb)}</b></code>\n<blockquote>🎯 Live Odds: <code><b>${escapeHtml(currentOdds)}</b></code>  |  Target: <code><b>${escapeHtml(targetOdds)}</b></code></blockquote>\nYou may take your entry now, Boss.`;
+          ? `🤖 <b>Online and ready, Boss — S.H.A.K.U.N.I. active.</b>\nAll telemetry circuits, SportAPI7 feeds, and alert relays are armed.\n<blockquote>⚡ Status: <code><b>ONLINE // ALL SYSTEMS NOMINAL</b></code></blockquote>`
+          : `🤖 <b>Heads up, Sir — S.H.A.K.U.N.I. lock confirmed.</b>\n<b>${escapeHtml(home)} vs ${escapeHtml(away)}</b> (${escapeHtml(sport)})\nPick: <b>${escapeHtml(selection)}</b> • Win Prob: <code><b>${escapeHtml(impliedWinProb)}</b></code>\n<blockquote>🎯 Live Odds: <code><b>${escapeHtml(currentOdds)}</b></code>  |  Target: <code><b>${escapeHtml(targetOdds)}</b></code></blockquote>\nYou may take your entry now, Boss.`;
 
         const { geminiApiKey } = getCredentials();
         if (!geminiApiKey) {
-          addLog('Gemini key blank — using G.A.M.M.A. offline override.', 'warn');
+          addLog('Gemini key blank — using S.H.A.K.U.N.I. offline override.', 'warn');
           return sanitizeTelegramHtml(fallbackMessage);
         }
 
@@ -2358,16 +2619,16 @@
         try {
           const { text, modelUsed } = await callGeminiFast(
             userPrompt,
-            GAMMA_TELEGRAM_SYSTEM_INSTRUCTION,
+            SHAKUNI_TELEGRAM_SYSTEM_INSTRUCTION,
             160,
             { updateBadge: false }
           );
           const sanitized = sanitizeTelegramHtml(text);
           if (!sanitized) return sanitizeTelegramHtml(fallbackMessage);
-          addLog(`G.A.M.M.A. (${modelUsed}) generated Telegram alert.`, 'info');
+          addLog(`S.H.A.K.U.N.I. (${modelUsed}) generated Telegram alert.`, 'info');
           return sanitized;
         } catch (err) {
-          addLog(`G.A.M.M.A. Telegram fallback: ${err.message}`, 'warn');
+          addLog(`S.H.A.K.U.N.I. Telegram fallback: ${err.message}`, 'warn');
           return sanitizeTelegramHtml(fallbackMessage);
         }
       }
@@ -2384,7 +2645,7 @@
         updatePermissionBadge();
 
         const desktopFired = fireBrowserNotification(
-          'G.A.M.M.A. // iTrack Test',
+          'S.H.A.K.U.N.I. // iTrack Test',
           'Chime & browser alert operational, Sir.'
         );
 
@@ -2424,10 +2685,10 @@
             };
 
         try {
-          const gammaHtml = await generateGammaTelegramMessage(sampleData);
-          await sendTelegramMessage(gammaHtml);
-          showModalFeedback('Chime played & G.A.M.M.A. Telegram briefing sent.', false);
-          addLog('G.A.M.M.A. test alert sent to Telegram.', 'success');
+          const shakuniHtml = await generateShakuniTelegramMessage(sampleData);
+          await sendTelegramMessage(shakuniHtml);
+          showModalFeedback('Chime played & S.H.A.K.U.N.I. Telegram briefing sent.', false);
+          addLog('S.H.A.K.U.N.I. test alert sent to Telegram.', 'success');
         } catch (err) {
           showModalFeedback(`Telegram error: ${err.message}`, true);
           addLog(`Test alert Telegram error: ${err.message}`, 'error');
@@ -2470,7 +2731,7 @@
 
       function normalizeSportApi7Event(ev, sport, fromLiveEndpoint = false) {
         const statusTypeRaw = String(ev?.status?.type || '').toLowerCase();
-        const statusType = fromLiveEndpoint && !statusTypeRaw ? 'inprogress' : statusTypeRaw;
+        const statusType = statusTypeRaw || (fromLiveEndpoint ? 'inprogress' : 'notstarted');
         const startMs = typeof ev?.startTimestamp === 'number' ? ev.startTimestamp * 1000 : null;
 
         return {
@@ -2639,100 +2900,119 @@
         ];
       }
 
-      async function fetchOptionalCricketFallbackEvents(headers) {
-        const fallbackEvents = [];
-        const discoveryUrls = [
-          `${SPORTAPI7_BASE}/sport/cricket/unique-tournaments`,
-          `${SPORTAPI7_BASE}/sport/cricket/categories`,
-        ];
+      const ACTIVE_CRICKET_TOURNAMENT_SEED_IDS = [20491]; // ILT20 (20491) + dynamic category discovery
+      const PRIORITY_CRICKET_CATEGORY_REGEX = /world|international|united arab emirates|uae|australia|south africa|new zealand|india|england|pakistan|west indies|sri lanka|bangladesh/i;
+      const PRIORITY_CRICKET_TOURNAMENT_REGEX = /ilt20|international|t20|odi|test|big\s*bash|bbl|sa20|super\s*smash|ipl|psl|cpl|world|asia|trophy|series|league/i;
 
-        for (const url of discoveryUrls) {
-          try {
-            const res = await fetch(url, { method: 'GET', headers });
-            if (!res.ok) continue;
-            const json = await res.json().catch(() => null);
-            if (!json) continue;
+      function isCricketSportApi7Event(ev) {
+        return ev?.sport?.slug === 'cricket' || ev?.tournament?.category?.sport?.slug === 'cricket';
+      }
 
-            if (Array.isArray(json.events) && json.events.length > 0) {
-              fallbackEvents.push(...json.events);
-              break;
-            }
-
-            const tournamentIds = [];
-            const pushIds = (arr) => {
-              if (!Array.isArray(arr)) return;
-              for (const item of arr) {
-                if (item?.id && tournamentIds.length < 3) tournamentIds.push(item.id);
-              }
-            };
-            pushIds(json.uniqueTournaments);
-            if (Array.isArray(json.groups)) {
-              for (const g of json.groups) pushIds(g?.uniqueTournaments);
-            }
-
-            if (tournamentIds.length > 0) {
-              const nextSettled = await Promise.allSettled(
-                tournamentIds.map(async (id) => {
-                  const evRes = await fetch(`${SPORTAPI7_BASE}/unique-tournament/${encodeURIComponent(id)}/events/next/0`, { method: 'GET', headers });
-                  if (!evRes.ok) return [];
-                  const evJson = await evRes.json().catch(() => ({}));
-                  return Array.isArray(evJson?.events) ? evJson.events : [];
-                })
-              );
-              for (const item of nextSettled) {
-                if (item.status === 'fulfilled' && Array.isArray(item.value)) {
-                  fallbackEvents.push(...item.value);
-                }
-              }
-              if (fallbackEvents.length > 0) break;
-            }
-          } catch (_) {
-            // Optional cricket metadata discovery fails silently
+      function extractUniqueTournamentIdsFromPayload(json, targetSet, maxTotal = 18) {
+        if (!json || targetSet.size >= maxTotal) return;
+        const buckets = [];
+        if (Array.isArray(json.uniqueTournaments)) buckets.push(json.uniqueTournaments);
+        if (Array.isArray(json.groups)) {
+          for (const g of json.groups) {
+            if (Array.isArray(g?.uniqueTournaments)) buckets.push(g.uniqueTournaments);
           }
         }
-        return fallbackEvents;
+        const priority = [];
+        const others = [];
+        for (const list of buckets) {
+          for (const t of list) {
+            if (!t?.id) continue;
+            if (PRIORITY_CRICKET_TOURNAMENT_REGEX.test(String(t.name || ''))) {
+              priority.push(t.id);
+            } else {
+              others.push(t.id);
+            }
+          }
+        }
+        for (const id of [...priority, ...others]) {
+          if (targetSet.size >= maxTotal) break;
+          targetSet.add(Number(id) || id);
+        }
+      }
+
+      async function fetchSportApi7Json(url, headers) {
+        const res = await fetch(url, { method: 'GET', headers });
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          const err = new Error(errBody.message || `HTTP ${res.status}`);
+          err.httpStatus = res.status;
+          throw err;
+        }
+        return res.json();
+      }
+
+      async function fetchCricketTournamentsAndNextEvents(headers, categoriesJson, uniqueTournamentsJson, liveEvents) {
+        const tournamentIds = new Set(ACTIVE_CRICKET_TOURNAMENT_SEED_IDS);
+
+        for (const ev of liveEvents) {
+          const utId = ev?.tournament?.uniqueTournament?.id;
+          if (utId) tournamentIds.add(utId);
+        }
+
+        extractUniqueTournamentIdsFromPayload(uniqueTournamentsJson, tournamentIds, 18);
+
+        const categories = Array.isArray(categoriesJson?.categories) ? categoriesJson.categories : [];
+        if (categories.length > 0 && tournamentIds.size < 18) {
+          const priorityCats = categories.filter((c) => PRIORITY_CRICKET_CATEGORY_REGEX.test(String(c?.name || '')));
+          const otherCats = categories.filter((c) => !PRIORITY_CRICKET_CATEGORY_REGEX.test(String(c?.name || '')));
+          const selectedCats = [...priorityCats, ...otherCats].slice(0, 8);
+
+          const catResults = await Promise.allSettled(
+            selectedCats.map((cat) =>
+              fetchSportApi7Json(`${SPORTAPI7_BASE}/category/${encodeURIComponent(cat.id)}/unique-tournaments`, headers)
+            )
+          );
+          for (const res of catResults) {
+            if (res.status === 'fulfilled') {
+              extractUniqueTournamentIdsFromPayload(res.value, tournamentIds, 18);
+            }
+          }
+        }
+
+        const nextResults = await Promise.allSettled(
+          Array.from(tournamentIds).map(async (tournamentId) => {
+            const data = await fetchSportApi7Json(
+              `${SPORTAPI7_BASE}/unique-tournament/${encodeURIComponent(tournamentId)}/events/next/0`,
+              headers
+            );
+            return Array.isArray(data?.events) ? data.events : [];
+          })
+        );
+
+        const upcomingEvents = [];
+        for (const item of nextResults) {
+          if (item.status === 'fulfilled' && Array.isArray(item.value)) {
+            upcomingEvents.push(...item.value);
+          }
+        }
+        return upcomingEvents;
       }
 
       async function loadMatchesFromSportApi7(sport) {
         const { rapidApiKey } = getCredentials();
         if (!rapidApiKey) {
+          addLog('Missing RapidAPI Key — open Settings to add your X-RapidAPI-Key', 'warn');
           const err = new Error('Missing RapidAPI Key for SportAPI7');
           err.shouldFallback = true;
           throw err;
         }
 
         const headers = getSportApi7Headers();
-        const urls = buildSportApi7FeedUrls(sport);
-
-        addLog(`Fetching SportAPI7 ${sport} (${urls.map((u) => u.label).join(' + ')})...`, 'info');
-
-        let quotaErrorStatus = null;
-
-        const settled = await Promise.allSettled(
-          urls.map(async (entry) => {
-            const res = await fetch(entry.url, { method: 'GET', headers });
-            if (!res.ok) {
-              if (res.status === 429 || res.status === 403) {
-                quotaErrorStatus = res.status;
-              }
-              const errBody = await res.json().catch(() => ({}));
-              throw new Error(`${entry.label}: ${errBody.message || `HTTP ${res.status}`}`);
-            }
-            const json = await res.json();
-            const events = Array.isArray(json?.events) ? json.events : Array.isArray(json) ? json : [];
-            return { ...entry, events };
-          })
-        );
-
         const dedupMap = new Map();
         const errors = [];
+        let quotaErrorStatus = null;
         let fulfilledCount = 0;
 
         const absorbEvents = (events, isLiveFeed) => {
           for (const rawEv of events) {
             if (!rawEv || rawEv.id === undefined || rawEv.id === null) continue;
             const statusType = String(rawEv?.status?.type || '').toLowerCase();
-            if (statusType === 'finished') continue;
+            if (statusType === 'finished' || statusType === 'canceled' || statusType === 'cancelled') continue;
 
             const normalized = normalizeSportApi7Event(rawEv, sport, isLiveFeed);
             const existing = dedupMap.get(normalized.id);
@@ -2750,33 +3030,118 @@
           }
         };
 
-        for (const outcome of settled) {
-          if (outcome.status === 'rejected') {
-            errors.push(outcome.reason?.message || 'SportAPI7 request error');
-            continue;
-          }
-          fulfilledCount += 1;
-          absorbEvents(outcome.value.events, outcome.value.isLiveFeed);
-        }
+        if (sport === 'cricket') {
+          addLog('Fetching SportAPI7 cricket (cricket/events/live + sport/events/live + categories + active tournaments)...', 'info');
 
-        if (fulfilledCount === 0) {
-          const err = new Error(errors.join('; ') || 'All SportAPI7 requests failed.');
-          if (quotaErrorStatus === 429 || quotaErrorStatus === 403) {
-            err.shouldFallback = true;
-            err.httpStatus = quotaErrorStatus;
-          }
-          throw err;
-        }
+          const [cricketLiveRes, globalLiveRes, categoriesRes, uniqueTournamentsRes] = await Promise.allSettled([
+            fetchSportApi7Json(`${SPORTAPI7_BASE}/sport/cricket/events/live`, headers),
+            fetchSportApi7Json(`${SPORTAPI7_BASE}/sport/events/live`, headers),
+            fetchSportApi7Json(`${SPORTAPI7_BASE}/sport/cricket/categories`, headers),
+            fetchSportApi7Json(`${SPORTAPI7_BASE}/sport/cricket/unique-tournaments`, headers),
+          ]);
 
-        if (sport === 'cricket' && dedupMap.size === 0) {
-          const optionalEvents = await fetchOptionalCricketFallbackEvents(headers);
-          absorbEvents(optionalEvents, false);
+          const trackPrimaryFailure = (label, reason) => {
+            if (reason?.httpStatus === 429 || reason?.httpStatus === 403) {
+              quotaErrorStatus = reason.httpStatus;
+            }
+            errors.push(`${label}: ${reason?.message || 'request error'}`);
+          };
+
+          const liveCricketEvents = [];
+
+          if (cricketLiveRes.status === 'fulfilled') {
+            fulfilledCount += 1;
+            const evs = Array.isArray(cricketLiveRes.value?.events) ? cricketLiveRes.value.events : [];
+            liveCricketEvents.push(...evs);
+            absorbEvents(evs, true);
+          } else {
+            trackPrimaryFailure('cricket/events/live', cricketLiveRes.reason);
+          }
+
+          if (globalLiveRes.status === 'fulfilled') {
+            fulfilledCount += 1;
+            const allLive = Array.isArray(globalLiveRes.value?.events) ? globalLiveRes.value.events : [];
+            const filteredCricket = allLive.filter(isCricketSportApi7Event);
+            liveCricketEvents.push(...filteredCricket);
+            absorbEvents(filteredCricket, true);
+          } else {
+            trackPrimaryFailure('sport/events/live', globalLiveRes.reason);
+          }
+
+          let categoriesJson = null;
+          if (categoriesRes.status === 'fulfilled') {
+            fulfilledCount += 1;
+            categoriesJson = categoriesRes.value;
+          } else {
+            trackPrimaryFailure('cricket/categories', categoriesRes.reason);
+          }
+
+          const uniqueTournamentsJson = uniqueTournamentsRes.status === 'fulfilled' ? uniqueTournamentsRes.value : null;
+
+          if (fulfilledCount === 0) {
+            const err = new Error(errors.join('; ') || 'All SportAPI7 cricket requests failed.');
+            if (quotaErrorStatus === 429 || quotaErrorStatus === 403) {
+              err.shouldFallback = true;
+              err.httpStatus = quotaErrorStatus;
+            }
+            throw err;
+          }
+
+          const tournamentNextEvents = await fetchCricketTournamentsAndNextEvents(
+            headers,
+            categoriesJson,
+            uniqueTournamentsJson,
+            liveCricketEvents
+          );
+          absorbEvents(tournamentNextEvents, false);
+        } else {
+          const urls = buildSportApi7FeedUrls(sport);
+          addLog(`Fetching SportAPI7 ${sport} (${urls.map((u) => u.label).join(' + ')})...`, 'info');
+
+          const settled = await Promise.allSettled(
+            urls.map(async (entry) => {
+              try {
+                const json = await fetchSportApi7Json(entry.url, headers);
+                const events = Array.isArray(json?.events) ? json.events : Array.isArray(json) ? json : [];
+                return { ...entry, events };
+              } catch (err) {
+                if (err.httpStatus === 429 || err.httpStatus === 403) {
+                  quotaErrorStatus = err.httpStatus;
+                }
+                throw new Error(`${entry.label}: ${err.message}`);
+              }
+            })
+          );
+
+          for (const outcome of settled) {
+            if (outcome.status === 'rejected') {
+              errors.push(outcome.reason?.message || 'SportAPI7 request error');
+              continue;
+            }
+            fulfilledCount += 1;
+            absorbEvents(outcome.value.events, outcome.value.isLiveFeed);
+          }
+
+          if (fulfilledCount === 0) {
+            const err = new Error(errors.join('; ') || 'All SportAPI7 requests failed.');
+            if (quotaErrorStatus === 429 || quotaErrorStatus === 403) {
+              err.shouldFallback = true;
+              err.httpStatus = quotaErrorStatus;
+            }
+            throw err;
+          }
         }
 
         state.activeEngine = 'sportapi7';
         const list = Array.from(dedupMap.values());
+        const statusRank = (m) => {
+          if (m.status_type === 'inprogress' || m.is_live) return 0;
+          if (m.status_type === 'notstarted') return 1;
+          return 2;
+        };
         list.sort((a, b) => {
-          if (a.is_live !== b.is_live) return a.is_live ? -1 : 1;
+          const rankDiff = statusRank(a) - statusRank(b);
+          if (rankDiff !== 0) return rankDiff;
           return a.start_timestamp - b.start_timestamp;
         });
 
@@ -2785,9 +3150,12 @@
         updateKPIs();
         renderMatches();
 
+        const liveCount = list.filter((m) => m.status_type === 'inprogress' || m.is_live).length;
+        const upcomingCount = list.filter((m) => m.status_type === 'notstarted').length;
+
         if (list.length === 0) {
           if (sport === 'cricket' && errors.length === 0) {
-            showMatchesMessage('No live cricket matches right now', 'info');
+            showMatchesMessage('No live or upcoming cricket matches right now', 'info');
           } else {
             showMatchesMessage(
               errors.length ? `0 active ${sport} matches. Warnings: ${errors.join('; ')}` : `No live or upcoming ${sport} fixtures found.`,
@@ -2798,7 +3166,7 @@
           showMatchesMessage(`Loaded ${list.length} match(es) with partial warnings: ${errors.join('; ')}`, 'warn');
         }
 
-        addLog(`SportAPI7 loaded ${list.length} ${sport} events (${list.filter((m) => m.is_live).length} live).`, 'success');
+        addLog(`[SportAPI7] Loaded ${list.length} ${sport} matches (${liveCount} live, ${upcomingCount} upcoming)`, list.length > 0 ? 'success' : 'info');
       }
 
       function extractBestH2HOdds(match) {
@@ -2959,9 +3327,11 @@
               throw sportApiErr;
             }
           } else if (theOddsApiKey) {
+            addLog('Missing RapidAPI Key — open Settings to add your X-RapidAPI-Key', 'warn');
             state.activeEngine = 'the_odds_api';
             await loadMatchesFromTheOddsApi(state.sport);
           } else {
+            addLog('Missing RapidAPI Key — open Settings to add your X-RapidAPI-Key', 'warn');
             showMatchesMessage('No API key configured. Tap ⚙️ Keys to add your RapidAPI SportAPI7 key.', 'error');
             openKeysModal();
           }
@@ -3471,17 +3841,17 @@
 
         // Spoken target hit announcement if Voice HUD is ON
         if (state.voice.enabled) {
-          speakGamma(
+          speakShakuni(
             `Sir, target odds acquired for ${hit.teamName} at ${liveStr}. You may take your entry now, Boss.`,
             { allowHandsFreeContinue: false }
           );
         }
 
-        // Pure live Gemini G.A.M.M.A. Telegram alert
+        // Pure live Gemini S.H.A.K.U.N.I. Telegram alert
         const { telegramBotToken, telegramChatId } = getCredentials();
         if (telegramBotToken && telegramChatId) {
           try {
-            const gammaHtml = await generateGammaTelegramMessage({
+            const shakuniHtml = await generateShakuniTelegramMessage({
               sport: match.sport === 'tennis' ? 'Tennis' : 'Cricket',
               tournament: match.sport_title,
               home: match.home_team,
@@ -3491,8 +3861,8 @@
               targetOdds: targetStr,
               isTest: false,
             });
-            await sendTelegramMessage(gammaHtml);
-            addLog('G.A.M.M.A. Telegram alert delivered.', 'success');
+            await sendTelegramMessage(shakuniHtml);
+            addLog('S.H.A.K.U.N.I. Telegram alert delivered.', 'success');
           } catch (err) {
             addLog(`Telegram alert error: ${err.message}`, 'error');
           }
@@ -3707,7 +4077,7 @@
         if (msgs.length === 0 && !state.gemini.isLoading) {
           el.geminiChatMessages.innerHTML = `
             <div class="text-xs text-slate-500 text-center py-6">
-              Tap <strong class="text-[#d4c2ff]">✨ Ask Gemini</strong> on any card or the mic icon to speak directly with G.A.M.M.A.
+              Tap <strong class="text-[#d4c2ff]">✨ Ask Gemini</strong> on any card or the mic icon to speak directly with S.H.A.K.U.N.I.
             </div>`;
           return;
         }
@@ -3739,7 +4109,7 @@
           loadingWrap.innerHTML = `
             <div class="rounded-2xl rounded-bl-sm bg-[#191c24] border border-[#2c2e33] px-3.5 py-2.5 text-xs text-[#d4c2ff] flex items-center gap-2">
               <span class="h-2 w-2 rounded-full bg-[#8f5fe8] animate-ping"></span>
-              <span>G.A.M.M.A. analyzing...</span>
+              <span>S.H.A.K.U.N.I. analyzing...</span>
             </div>`;
           el.geminiChatMessages.appendChild(loadingWrap);
         }
@@ -3877,9 +4247,9 @@
               addLog(httpErrMsg, 'warn');
               if (retryable && i < GEMINI_FALLBACK_CHAIN.length - 1) {
                 const nextModel = GEMINI_FALLBACK_CHAIN[i + 1].model;
-                if (state.voice.isLiveCallActive && el.liveCallGammaCaption) {
-                  el.liveCallGammaCaption.textContent = `${httpErrMsg} — retrying ${nextModel}...`;
-                  el.liveCallGammaCaption.className = 'text-xs sm:text-sm font-semibold text-[#ffab00] leading-snug break-words';
+                if (state.voice.isLiveCallActive && el.liveCallShakuniCaption) {
+                  el.liveCallShakuniCaption.textContent = `${httpErrMsg} — retrying ${nextModel}...`;
+                  el.liveCallShakuniCaption.className = 'text-xs sm:text-sm font-semibold text-[#ffab00] leading-snug break-words';
                 }
                 addLog(`Failing over from ${entry.model} to ${nextModel}...`, 'warn');
                 continue;
@@ -3949,7 +4319,7 @@
             }));
 
           const matchesSummary = buildCompactMatchesSummary();
-          const baseInstruction = isVoiceQuery ? VOICE_RAPID_SYSTEM_INSTRUCTION : GAMMA_QA_SYSTEM_INSTRUCTION;
+          const baseInstruction = isVoiceQuery ? VOICE_RAPID_SYSTEM_INSTRUCTION : SHAKUNI_QA_SYSTEM_INSTRUCTION;
           const systemParts = [baseInstruction];
           if (state.gemini.contextSnapshot) {
             systemParts.push(state.gemini.contextSnapshot.text);
@@ -4029,7 +4399,7 @@
         updateGeminiContextUI(match, snapshot);
         renderGeminiChat();
 
-        await sendGeminiPrompt(INITIAL_GAMMA_QA_PROMPT, { speakReply: state.voice.enabled, allowHandsFreeContinue: false });
+        await sendGeminiPrompt(INITIAL_SHAKUNI_QA_PROMPT, { speakReply: state.voice.enabled, allowHandsFreeContinue: false });
       }
 
       // ---------- Event Listeners ----------
@@ -4066,33 +4436,33 @@
         });
 
         enterHudView();
-        addLog('G.A.M.M.A. HUD initialized.', 'success');
+        addLog('S.H.A.K.U.N.I. HUD initialized.', 'success');
       });
 
-      // Header Controls & Live Gamma Call HUD
+      // Header Controls & Live Shakuni Call HUD
       el.headerMicBtn.addEventListener('click', () => openLiveVoiceWindow());
       el.drawerMicBtn.addEventListener('click', () => openLiveVoiceWindow());
 
       el.handsFreeToggleBtn.addEventListener('click', () => {
         if (state.voice.isLiveCallActive || state.voice.handsFreeLoop) {
           endLiveCall(false);
-          addLog('Live Gamma Call ended.', 'info');
+          addLog('Live Shakuni Call ended.', 'info');
         } else {
           openLiveVoiceWindow();
-          addLog('Live Gamma Call started.', 'success');
+          addLog('Live Shakuni Call started.', 'success');
         }
       });
 
       el.endLiveCallBtn.addEventListener('click', () => {
         endLiveCall(false);
-        addLog('Live Gamma Call closed by user.', 'info');
+        addLog('Live Shakuni Call closed by user.', 'info');
       });
 
       el.voiceHudToggleBtn.addEventListener('click', () => {
         state.voice.enabled = !state.voice.enabled;
         localStorage.setItem(STORAGE_KEYS.voiceEnabled, state.voice.enabled ? 'true' : 'false');
         if (!state.voice.enabled) {
-          stopAllGammaAudio();
+          stopAllShakuniAudio();
         }
         updateVoiceControlsUI();
       });
@@ -4164,8 +4534,8 @@
       });
 
       el.testVoiceBtn.addEventListener('click', () => {
-        speakText('All telemetry systems nominal, Sir. Gamma standing by.', { forceSpeak: true });
-        showModalFeedback('Gamma voice diagnostic triggered.', false);
+        speakText('All telemetry systems nominal, Sir. S.H.A.K.U.N.I. standing by.', { forceSpeak: true });
+        showModalFeedback('Shakuni voice diagnostic triggered.', false);
       });
 
       el.testAlertBtn.addEventListener('click', () => {
@@ -4251,18 +4621,19 @@
         state.voice.enabled = savedVoice !== 'false';
       }
 
-      const savedVoiceName = localStorage.getItem(STORAGE_KEYS.voiceName);
+      const savedVoiceName = localStorage.getItem(STORAGE_KEYS.voiceName) || localStorage.getItem('gamma_voice_name');
       if (savedVoiceName === 'en-GB-RyanNeural' || savedVoiceName === 'en-GB-ThomasNeural') {
         state.voice.persona = savedVoiceName;
+        localStorage.setItem(STORAGE_KEYS.voiceName, savedVoiceName);
       } else {
         localStorage.setItem(STORAGE_KEYS.voiceName, DEFAULT_VOICE_PERSONA);
         state.voice.persona = DEFAULT_VOICE_PERSONA;
       }
 
       if ('speechSynthesis' in window) {
-        state.voice.selectedVoice = resolveGammaBrowserVoice();
+        state.voice.selectedVoice = resolveShakuniBrowserVoice();
         window.speechSynthesis.onvoiceschanged = () => {
-          state.voice.selectedVoice = resolveGammaBrowserVoice();
+          state.voice.selectedVoice = resolveShakuniBrowserVoice();
         };
       }
 
