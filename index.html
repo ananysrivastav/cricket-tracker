@@ -1559,7 +1559,7 @@
         }
       }
 
-      function setLiveCallPhase(phase, captionText = null) {
+      function setLiveCallPhase(phase, captionText = null, isError = false) {
         if (!state.voice.isLiveCallActive) return;
 
         el.liveCallOverlay.classList.remove('hidden');
@@ -1584,6 +1584,17 @@
           el.liveCallStatusPill.innerHTML = '<span class="h-2 w-2 rounded-full bg-[#0090e7] animate-pulse"></span>SPEAKING...';
           if (captionText !== null) {
             el.liveCallGammaCaption.textContent = captionText;
+            el.liveCallGammaCaption.className = isError
+              ? 'text-xs sm:text-sm font-semibold text-[#fc424a] leading-snug break-words'
+              : 'text-xs sm:text-sm font-medium text-slate-300 leading-snug break-words';
+          }
+        } else if (phase === 'error') {
+          el.liveCallReactorSvg.setAttribute('data-hud-mode', 'target_hit');
+          el.liveCallStatusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#fc424a]/70 bg-[#fc424a]/20 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#fc424a]';
+          el.liveCallStatusPill.innerHTML = '<span class="h-2 w-2 rounded-full bg-[#fc424a]"></span>ERROR';
+          if (captionText !== null) {
+            el.liveCallGammaCaption.textContent = captionText;
+            el.liveCallGammaCaption.className = 'text-xs sm:text-sm font-semibold text-[#fc424a] leading-snug break-words';
           }
         }
       }
@@ -1677,7 +1688,11 @@
         }, 250);
       }
 
-      function speakBrowserFallback(cleanSpoken, { allowLiveCallContinue = false } = {}) {
+      function speakBrowserFallback(cleanSpoken, { allowLiveCallContinue = false, isError = false } = {}) {
+        if (state.voice.isLiveCallActive) {
+          setLiveCallPhase(isError ? 'error' : 'speaking', cleanSpoken, isError);
+        }
+
         if (!('speechSynthesis' in window)) {
           state.voice.isSpeaking = false;
           if (allowLiveCallContinue) scheduleNextLiveCallListen();
@@ -1696,35 +1711,49 @@
         utterance.pitch = 0.88;
         utterance.rate = 1.02;
 
-        utterance.onstart = () => {
-          state.voice.isSpeaking = true;
-          setHudState('speaking');
-          setLiveCallPhase('speaking', cleanSpoken);
-        };
-
-        utterance.onend = () => {
+        let settled = false;
+        const finishSpeech = (isErr = false) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(watchdogTimer);
           state.voice.isSpeaking = false;
           const baseMode = state.tracking.status === 'TRACKING' ? 'scanning' : state.tracking.status === 'TARGET_HIT' ? 'target_hit' : 'standby';
           setHudState(baseMode);
           if (allowLiveCallContinue && state.voice.isLiveCallActive) {
             scheduleNextLiveCallListen();
           }
-        };
-
-        utterance.onerror = () => {
-          state.voice.isSpeaking = false;
-          const baseMode = state.tracking.status === 'TRACKING' ? 'scanning' : 'standby';
-          setHudState(baseMode);
-          if (allowLiveCallContinue && state.voice.isLiveCallActive) {
-            scheduleNextLiveCallListen();
+          if (isErr) {
+            addLog('Browser speechSynthesis did not complete cleanly.', 'warn');
           }
         };
 
+        // Safety watchdog in case Android Chrome stalls speechSynthesis callbacks
+        const watchdogMs = Math.max(4500, Math.min(20000, cleanSpoken.length * 95));
+        const watchdogTimer = setTimeout(() => finishSpeech(false), watchdogMs);
+
+        utterance.onstart = () => {
+          state.voice.isSpeaking = true;
+          setHudState('speaking');
+          if (state.voice.isLiveCallActive) {
+            setLiveCallPhase('speaking', cleanSpoken, isError);
+          }
+        };
+
+        utterance.onend = () => finishSpeech(false);
+        utterance.onerror = () => finishSpeech(true);
+
+        state.voice.isSpeaking = true;
         window.speechSynthesis.speak(utterance);
       }
 
-      async function speakText(rawText, { allowHandsFreeContinue = false, forceSpeak = false } = {}) {
+      async function speakText(rawText, { allowHandsFreeContinue = false, forceSpeak = false, isError = false } = {}) {
         const allowLiveCallContinue = Boolean(allowHandsFreeContinue || state.voice.isLiveCallActive);
+        const cleanSpoken = stripSpeechSymbols(String(rawText ?? '').replace(/G\.A\.M\.M\.A\.?/gi, 'Gamma'));
+
+        if (state.voice.isLiveCallActive && cleanSpoken) {
+          setLiveCallPhase(isError ? 'error' : 'speaking', cleanSpoken, isError);
+        }
+
         if (!forceSpeak && !state.voice.enabled) {
           setHudState(state.tracking.status === 'TRACKING' ? 'scanning' : 'standby');
           if (allowLiveCallContinue && state.voice.isLiveCallActive) {
@@ -1733,7 +1762,6 @@
           return;
         }
 
-        const cleanSpoken = stripSpeechSymbols(String(rawText ?? '').replace(/G\.A\.M\.M\.A\.?/gi, 'Gamma'));
         if (!cleanSpoken) {
           if (allowLiveCallContinue && state.voice.isLiveCallActive) scheduleNextLiveCallListen();
           return;
@@ -1765,7 +1793,9 @@
           state.voice.isSpeaking = true;
 
           setHudState('speaking');
-          setLiveCallPhase('speaking', cleanSpoken);
+          if (state.voice.isLiveCallActive) {
+            setLiveCallPhase('speaking', cleanSpoken, isError);
+          }
 
           audio.onended = () => {
             if (state.voice.currentAudio === audio) {
@@ -1790,13 +1820,13 @@
             }
             state.voice.currentAudio = null;
             state.voice.isSpeaking = false;
-            speakBrowserFallback(cleanSpoken, { allowLiveCallContinue });
+            speakBrowserFallback(cleanSpoken, { allowLiveCallContinue, isError });
           };
 
           await audio.play();
         } catch (err) {
           addLog(`Neural TTS fallback (${err.message}).`, 'info');
-          speakBrowserFallback(cleanSpoken, { allowLiveCallContinue });
+          speakBrowserFallback(cleanSpoken, { allowLiveCallContinue, isError });
         }
       }
 
@@ -1825,9 +1855,35 @@
         }
       }
 
-      async function openLiveVoiceWindow() {
+      function unlockMobileAudio() {
         ensureAudioContext();
-        stopAllGammaAudio();
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const silentUtterance = new SpeechSynthesisUtterance(' ');
+            silentUtterance.volume = 0;
+            silentUtterance.rate = 10;
+            window.speechSynthesis.speak(silentUtterance);
+          } catch (_) {}
+        }
+        try {
+          const silentAudio = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA');
+          silentAudio.volume = 0;
+          const playPromise = silentAudio.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise
+              .then(() => {
+                silentAudio.pause();
+                silentAudio.src = '';
+              })
+              .catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      async function openLiveVoiceWindow() {
+        // Must unlock mobile audio synchronously inside the direct user click gesture
+        unlockMobileAudio();
         clearTimeout(state.voice.restartTimer);
 
         if (state.voice.isLiveCallActive) {
@@ -1842,6 +1898,8 @@
         state.voice.isThinking = false;
         updateVoiceControlsUI();
         el.liveCallOverlay.classList.remove('hidden');
+        el.liveCallGammaCaption.textContent = 'Standing by, Sir.';
+        el.liveCallGammaCaption.className = 'text-xs sm:text-sm font-medium text-slate-300 leading-snug break-words';
         setLiveCallPhase('listening', 'Initializing microphone, Boss...');
 
         await lockMicStreamOnce();
@@ -3723,6 +3781,22 @@
         systemParts.push(matchesSummary);
         const systemText = systemParts.join('\n\n');
 
+        const { geminiApiKey } = getCredentials();
+        if (!geminiApiKey) {
+          const missingKeyMsg = 'No Gemini API key saved on this domain, Sir. Please open Settings and paste your key.';
+          state.gemini.history.push({ role: 'model', text: missingKeyMsg, isError: true });
+          state.gemini.isLoading = false;
+          el.geminiSendBtn.disabled = false;
+          renderGeminiChat();
+          addLog(missingKeyMsg, 'error');
+          setHudState(state.tracking.status === 'TRACKING' ? 'scanning' : 'standby');
+          if (state.voice.isLiveCallActive) {
+            setLiveCallPhase('error', missingKeyMsg, true);
+          }
+          await speakText(missingKeyMsg, { forceSpeak: true, allowHandsFreeContinue: false, isError: true });
+          return;
+        }
+
         try {
           const { text: rawReply } = await callGeminiFast(apiContents, systemText, 160);
           const cleanReply = stripSpeechSymbols(rawReply);
@@ -3733,20 +3807,22 @@
           if (speakReply || state.voice.enabled) {
             await speakText(cleanReply, { allowHandsFreeContinue: allowHandsFreeContinue || state.voice.isLiveCallActive });
           } else {
-            setHudState(state.tracking.status === 'TRACKING' ? 'scanning' : 'standby');
             if (state.voice.isLiveCallActive) {
+              setLiveCallPhase('speaking', cleanReply, false);
               scheduleNextLiveCallListen();
             }
+            setHudState(state.tracking.status === 'TRACKING' ? 'scanning' : 'standby');
           }
         } catch (err) {
-          state.gemini.history.push({ role: 'model', text: `Error: ${err.message}`, isError: true });
+          const errText = `Error: ${err.message}`;
+          state.gemini.history.push({ role: 'model', text: errText, isError: true });
           state.gemini.isLoading = false;
           renderGeminiChat();
           addLog(`Gemini Q&A error: ${err.message}`, 'error');
           setHudState(state.tracking.status === 'TRACKING' ? 'scanning' : 'standby');
           if (state.voice.isLiveCallActive) {
-            setLiveCallPhase('listening', `Error: ${err.message}`);
-            scheduleNextLiveCallListen();
+            setLiveCallPhase('error', errText, true);
+            await speakText(errText, { forceSpeak: true, allowHandsFreeContinue: false, isError: true });
           }
         } finally {
           el.geminiSendBtn.disabled = false;
