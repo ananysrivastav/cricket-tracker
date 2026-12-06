@@ -718,6 +718,14 @@
           <p id="geminiKeyFormatWarning" class="hidden mt-1.5 inline-flex items-center gap-1 rounded-md border border-[#ffab00]/45 bg-[#ffab00]/10 px-2 py-1 text-[11px] font-semibold text-[#ffab00]">
             ⚠️ Google AI Studio keys normally start with <code class="font-mono font-bold text-white">AIza</code> or <code class="font-mono font-bold text-white">AQ.</code>
           </p>
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <button id="testGeminiKeyBtn" type="button"
+              class="btn-liquid min-h-[36px] rounded-lg border border-[#8f5fe8]/55 bg-[#8f5fe8]/15 hover:bg-[#8f5fe8]/25 px-3 py-1.5 text-xs font-extrabold text-[#d4c2ff] transition">
+              Test Gemini Key
+            </button>
+            <span class="text-[11px] text-slate-400">Verifies active key on <code class="font-mono text-slate-300">gemini-3.5-flash-lite</code></span>
+          </div>
+          <p id="geminiKeyTestResult" class="hidden mt-1.5 text-xs font-semibold leading-snug break-words"></p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1100,6 +1108,8 @@
         modalRapidApiKey: document.getElementById('modalRapidApiKey'),
         modalGeminiKey: document.getElementById('modalGeminiKey'),
         geminiKeyFormatWarning: document.getElementById('geminiKeyFormatWarning'),
+        testGeminiKeyBtn: document.getElementById('testGeminiKeyBtn'),
+        geminiKeyTestResult: document.getElementById('geminiKeyTestResult'),
         modalTgToken: document.getElementById('modalTgToken'),
         modalTgChatId: document.getElementById('modalTgChatId'),
         modalVoicePersonaSelect: document.getElementById('modalVoicePersonaSelect'),
@@ -1364,6 +1374,7 @@
         validateModalGeminiKey();
         updatePermissionBadge();
         el.modalFeedback.classList.add('hidden');
+        el.geminiKeyTestResult.classList.add('hidden');
         el.keysModalBackdrop.classList.remove('hidden');
         el.openKeysModalBtn.className = 'hud-icon-btn hud-icon-keys-on';
       }
@@ -3712,7 +3723,7 @@
       }
 
       async function callGeminiFast(prompt, systemInstruction, maxTokens = 160, options = {}) {
-        const { geminiApiKey } = getCredentials();
+        const geminiApiKey = String(options.apiKey ?? getCredentials().geminiApiKey ?? '').trim();
         if (!geminiApiKey) {
           throw new Error('Gemini API Key missing. Open ⚙️ Keys to add it.');
         }
@@ -3724,6 +3735,15 @@
         const timeoutMs = GEMINI_FAST_TIMEOUT_MS;
 
         let lastError = null;
+        let primaryFailureMsg = null;
+
+        const withPrimaryContext = (err) => {
+          const msg = err?.message || String(err);
+          if (primaryFailureMsg && !msg.includes(primaryFailureMsg)) {
+            return new Error(`${primaryFailureMsg} | Fallback: ${msg}`);
+          }
+          return err instanceof Error ? err : new Error(msg);
+        };
 
         for (let i = 0; i < GEMINI_FALLBACK_CHAIN.length; i++) {
           const entry = GEMINI_FALLBACK_CHAIN[i];
@@ -3753,6 +3773,7 @@
               const httpErrMsg = `HTTP ${res.status} (${entry.model}): ${errDetail}`;
               const retryable = [429, 503].includes(res.status);
               lastError = new Error(httpErrMsg);
+              if (i === 0) primaryFailureMsg = httpErrMsg;
               addLog(httpErrMsg, 'warn');
               if (retryable && i < GEMINI_FALLBACK_CHAIN.length - 1) {
                 const nextModel = GEMINI_FALLBACK_CHAIN[i + 1].model;
@@ -3763,14 +3784,15 @@
                 addLog(`Failing over from ${entry.model} to ${nextModel}...`, 'warn');
                 continue;
               }
-              throw lastError;
+              throw withPrimaryContext(lastError);
             }
 
             const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim();
             if (!text) {
               lastError = new Error(`Gemini (${entry.model}) returned empty response.`);
+              if (i === 0) primaryFailureMsg = lastError.message;
               if (i < GEMINI_FALLBACK_CHAIN.length - 1) continue;
-              throw lastError;
+              throw withPrimaryContext(lastError);
             }
 
             if (options.updateBadge !== false) {
@@ -3780,21 +3802,19 @@
           } catch (err) {
             const isTimeout = err && err.name === 'AbortError';
             lastError = isTimeout ? new Error(`Gemini (${entry.model}) timed out (${timeoutMs}ms)`) : err;
+            if (i === 0 && !primaryFailureMsg) primaryFailureMsg = lastError.message;
             const isRetryableNetworkOrTimeout = isTimeout || err instanceof TypeError || /high demand|rate|limit|quota|unavailable|timeout/i.test(lastError.message || '');
             if (isRetryableNetworkOrTimeout && i < GEMINI_FALLBACK_CHAIN.length - 1) {
               addLog(`${lastError.message} -> failing over to ${GEMINI_FALLBACK_CHAIN[i + 1].model}...`, 'warn');
               continue;
             }
-            if (i === GEMINI_FALLBACK_CHAIN.length - 1) {
-              throw lastError;
-            }
-            throw lastError;
+            throw withPrimaryContext(lastError);
           } finally {
             clearTimeout(timerId);
           }
         }
 
-        throw lastError || new Error('All Gemini models failed.');
+        throw withPrimaryContext(lastError || new Error('All Gemini models failed.'));
       }
 
       async function sendGeminiPrompt(promptText, { speakReply = false, allowHandsFreeContinue = false, isVoiceQuery = false } = {}) {
@@ -4003,6 +4023,42 @@
       });
 
       el.modalGeminiKey.addEventListener('input', validateModalGeminiKey);
+
+      el.testGeminiKeyBtn.addEventListener('click', async () => {
+        const enteredKey = el.modalGeminiKey.value.trim();
+        if (!enteredKey) {
+          el.geminiKeyTestResult.textContent = 'Enter a Gemini API Key above first.';
+          el.geminiKeyTestResult.className = 'mt-1.5 text-xs font-semibold leading-snug break-words text-[#fc424a]';
+          el.geminiKeyTestResult.classList.remove('hidden');
+          el.modalGeminiKey.focus();
+          return;
+        }
+
+        el.testGeminiKeyBtn.disabled = true;
+        el.testGeminiKeyBtn.textContent = 'Testing...';
+        el.geminiKeyTestResult.textContent = 'Connecting to gemini-3.5-flash-lite...';
+        el.geminiKeyTestResult.className = 'mt-1.5 text-xs font-semibold leading-snug break-words text-[#ffab00]';
+        el.geminiKeyTestResult.classList.remove('hidden');
+
+        const startedAt = performance.now();
+        try {
+          const { text } = await callGeminiFast(
+            'Reply with: Standing by, Sir.',
+            'Follow the user instruction verbatim.',
+            48,
+            { apiKey: enteredKey, updateBadge: false }
+          );
+          const elapsedMs = Math.round(performance.now() - startedAt);
+          el.geminiKeyTestResult.textContent = `✅ Connected (${elapsedMs}ms): ${text}`;
+          el.geminiKeyTestResult.className = 'mt-1.5 text-xs font-semibold leading-snug break-words text-[#00d25b]';
+        } catch (err) {
+          el.geminiKeyTestResult.textContent = err?.message || String(err);
+          el.geminiKeyTestResult.className = 'mt-1.5 text-xs font-semibold leading-snug break-words text-[#fc424a]';
+        } finally {
+          el.testGeminiKeyBtn.disabled = false;
+          el.testGeminiKeyBtn.textContent = 'Test Gemini Key';
+        }
+      });
 
       el.testVoiceBtn.addEventListener('click', () => {
         speakText('All telemetry systems nominal, Sir. Gamma standing by.', { forceSpeak: true });
