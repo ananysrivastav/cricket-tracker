@@ -958,6 +958,7 @@
       const ODDS_API_BASE = 'https://api.the-odds-api.com/v4';
       const EDGE_TTS_CDN_URL = 'https://cdn.jsdelivr.net/npm/edge-tts-universal/dist/browser.js';
       const EDGE_TTS_TIMEOUT_MS = 2500;
+      const TTS_SAFETY_FALLBACK_MS = 6000;
       const DEFAULT_VOICE_PERSONA = 'en-GB-RyanNeural';
       const GEMINI_PRIMARY_MODEL = 'gemini-3.5-flash-lite';
       const GEMINI_FALLBACK_CHAIN = [
@@ -967,10 +968,10 @@
       const GEMINI_FAST_TIMEOUT_MS = 20000;
 
       const GAMMA_QA_SYSTEM_INSTRUCTION =
-        "You are Gamma, a sharp, composed British tactical AI assistant. Address the user strictly as 'Sir' or 'Boss' in a calm, concise British tactical tone. Never use their first name. Keep responses concise (2 to 4 crisp sentences, plain spoken words with zero markdown symbols or asterisks so text-to-speech reads cleanly), include implied probability math (1 / decimal_odds) when odds are present, and end with a clear tactical call (Enter now or Hold for drift).";
+        "You are Gamma, a sharp, composed British tactical AI assistant. Address the user strictly as 'Sir' or 'Boss' in a calm, concise British tactical tone. Never use their first name. Real-time British voice synthesis is active and your replies are automatically spoken aloud to the user. Never claim to be restricted to text telemetry, never say you lack audio output, and never ask the user to activate audio controls. Keep responses concise (2 to 4 crisp sentences, plain spoken words with zero markdown symbols or asterisks so text-to-speech reads cleanly), include implied probability math (1 / decimal_odds) when odds are present, and end with a clear tactical call (Enter now or Hold for drift).";
 
       const VOICE_RAPID_SYSTEM_INSTRUCTION =
-        "You are Gamma, a sharp, composed British tactical AI assistant. Address the user strictly as 'Sir' or 'Boss' in a calm, concise British tactical tone. Never use their first name. Answer immediately in 2 crisp spoken sentences with zero markdown symbols, asterisks, or bullet lists. Use the live match summary and decimal odds (implied probability = 1 / decimal_odds) when relevant, and give a clear tactical call.";
+        "You are Gamma, a sharp, composed British tactical AI assistant. Address the user strictly as 'Sir' or 'Boss' in a calm, concise British tactical tone. Never use their first name. Real-time British voice synthesis is active and your replies are automatically spoken aloud to the user. Never claim to be restricted to text telemetry, never say you cannot speak, and never ask the user to activate audio controls. Answer immediately in 2 crisp spoken sentences with zero markdown symbols, asterisks, or bullet lists. Use the live match summary and decimal odds (implied probability = 1 / decimal_odds) when relevant, and give a clear tactical call.";
 
       const INITIAL_GAMMA_QA_PROMPT =
         'Analyze this matchup and current decimal odds. Give the implied probability, assess whether this price is strong value or risky timing right now, and give your tactical call.';
@@ -1011,6 +1012,7 @@
           isSpeaking: false,
           recognition: null,
           restartTimer: null,
+          ttsSafetyTimer: null,
           currentAudio: null,
           currentAudioUrl: null,
           edgeTtsModule: null,
@@ -1161,6 +1163,16 @@
         const mm = String(d.getMonth() + 1).padStart(2, '0');
         const dd = String(d.getDate()).padStart(2, '0');
         return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function getScheduleDateParts(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const year = d.getFullYear();
+        const month = d.getMonth() + 1;
+        const day = d.getDate();
+        const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        return { day, month, year, iso };
       }
 
       function formatLocalTime(isoString) {
@@ -1625,6 +1637,8 @@
       }
 
       function stopAllGammaAudio() {
+        clearTimeout(state.voice.ttsSafetyTimer);
+        state.voice.ttsSafetyTimer = null;
         if ('speechSynthesis' in window) {
           try {
             window.speechSynthesis.cancel();
@@ -1718,11 +1732,11 @@
         }
 
         let settled = false;
-        let watchdogTimer = null;
         const finishSpeech = (isErr = false) => {
           if (settled) return;
           settled = true;
-          clearTimeout(watchdogTimer);
+          clearTimeout(state.voice.ttsSafetyTimer);
+          state.voice.ttsSafetyTimer = null;
           state.voice.isSpeaking = false;
           const baseMode = state.tracking.status === 'TRACKING' ? 'scanning' : state.tracking.status === 'TARGET_HIT' ? 'target_hit' : 'standby';
           setHudState(baseMode);
@@ -1734,9 +1748,9 @@
           }
         };
 
-        // Safety watchdog in case Android Chrome stalls speechSynthesis callbacks
-        const watchdogMs = Math.max(4500, Math.min(20000, cleanSpoken.length * 95));
-        watchdogTimer = setTimeout(() => finishSpeech(false), watchdogMs);
+        // 6s safety fallback in case mobile Chrome stalls speechSynthesis onend
+        clearTimeout(state.voice.ttsSafetyTimer);
+        state.voice.ttsSafetyTimer = setTimeout(() => finishSpeech(false), TTS_SAFETY_FALLBACK_MS);
 
         try {
           window.speechSynthesis.cancel();
@@ -1772,13 +1786,14 @@
 
       async function speakText(rawText, { allowHandsFreeContinue = false, forceSpeak = false, isError = false } = {}) {
         const allowLiveCallContinue = Boolean(allowHandsFreeContinue || state.voice.isLiveCallActive);
+        const mustSpeak = Boolean(forceSpeak || state.voice.enabled || state.voice.isLiveCallActive);
         const cleanSpoken = stripSpeechSymbols(String(rawText ?? '').replace(/G\.A\.M\.M\.A\.?/gi, 'Gamma'));
 
         if (state.voice.isLiveCallActive && cleanSpoken) {
           setLiveCallPhase(isError ? 'error' : 'speaking', cleanSpoken, isError);
         }
 
-        if (!forceSpeak && !state.voice.enabled) {
+        if (!mustSpeak) {
           setHudState(state.tracking.status === 'TRACKING' ? 'scanning' : 'standby');
           if (allowLiveCallContinue && state.voice.isLiveCallActive) {
             scheduleNextLiveCallListen();
@@ -1793,6 +1808,12 @@
 
         stopAllGammaAudio();
         clearTimeout(state.voice.restartTimer);
+        state.voice.isThinking = false;
+        state.voice.isSpeaking = true;
+        setHudState('speaking');
+        if (state.voice.isLiveCallActive) {
+          setLiveCallPhase(isError ? 'error' : 'speaking', cleanSpoken, isError);
+        }
 
         const voicePersona = state.voice.persona || DEFAULT_VOICE_PERSONA;
 
@@ -1822,7 +1843,12 @@
               setLiveCallPhase(isError ? 'error' : 'speaking', cleanSpoken, isError);
             }
 
-            audio.onended = () => {
+            let audioSettled = false;
+            const finishAudioPlayback = () => {
+              if (audioSettled) return;
+              audioSettled = true;
+              clearTimeout(state.voice.ttsSafetyTimer);
+              state.voice.ttsSafetyTimer = null;
               if (state.voice.currentAudio === audio) {
                 state.voice.currentAudio = null;
               }
@@ -1838,7 +1864,13 @@
               }
             };
 
+            audio.onended = () => finishAudioPlayback();
+
             audio.onerror = () => {
+              if (audioSettled) return;
+              audioSettled = true;
+              clearTimeout(state.voice.ttsSafetyTimer);
+              state.voice.ttsSafetyTimer = null;
               if (state.voice.currentAudioUrl === url) {
                 try { URL.revokeObjectURL(url); } catch (_) {}
                 state.voice.currentAudioUrl = null;
@@ -1849,6 +1881,8 @@
             };
 
             await audio.play();
+            clearTimeout(state.voice.ttsSafetyTimer);
+            state.voice.ttsSafetyTimer = setTimeout(() => finishAudioPlayback(), TTS_SAFETY_FALLBACK_MS);
           } catch (playErr) {
             stopAllGammaAudio();
             addLog(`Audio playback fallback (${playErr?.message || playErr}).`, 'info');
@@ -1912,12 +1946,15 @@
       }
 
       async function openLiveVoiceWindow() {
-        // Must unlock mobile audio synchronously inside the direct user click gesture
+        // Force Voice/Speaker ON and unlock speechSynthesis/audio synchronously inside the click gesture
+        state.voice.enabled = true;
+        localStorage.setItem(STORAGE_KEYS.voiceEnabled, 'true');
         unlockMobileAudio();
         clearTimeout(state.voice.restartTimer);
 
         if (state.voice.isLiveCallActive) {
-          if (!state.voice.isListening && !state.voice.isThinking) {
+          updateVoiceControlsUI();
+          if (!state.voice.isListening && !state.voice.isThinking && !state.voice.isSpeaking) {
             startVoiceRecognition(true);
           }
           return;
@@ -2597,6 +2634,31 @@
         };
       }
 
+      function buildSportApi7FeedUrls(sport) {
+        const today = getScheduleDateParts(0);
+        const tomorrow = getScheduleDateParts(1);
+        if (sport === 'cricket') {
+          return [
+            { label: 'live', url: `${SPORTAPI7_BASE}/sport/cricket/events/live`, isLiveFeed: true },
+            {
+              label: `schedule (${today.day}/${today.month}/${today.year})`,
+              url: `${SPORTAPI7_BASE}/sport/cricket/events/schedule/${today.day}/${today.month}/${today.year}`,
+              isLiveFeed: false,
+            },
+            {
+              label: `schedule (${tomorrow.day}/${tomorrow.month}/${tomorrow.year})`,
+              url: `${SPORTAPI7_BASE}/sport/cricket/events/schedule/${tomorrow.day}/${tomorrow.month}/${tomorrow.year}`,
+              isLiveFeed: false,
+            },
+          ];
+        }
+        return [
+          { label: 'live', url: `${SPORTAPI7_BASE}/sport/${encodeURIComponent(sport)}/events/live`, isLiveFeed: true },
+          { label: `scheduled (${today.iso})`, url: `${SPORTAPI7_BASE}/sport/${encodeURIComponent(sport)}/scheduled-events/${today.iso}`, isLiveFeed: false },
+          { label: `scheduled (${tomorrow.iso})`, url: `${SPORTAPI7_BASE}/sport/${encodeURIComponent(sport)}/scheduled-events/${tomorrow.iso}`, isLiveFeed: false },
+        ];
+      }
+
       async function loadMatchesFromSportApi7(sport) {
         const { rapidApiKey } = getCredentials();
         if (!rapidApiKey) {
@@ -2605,17 +2667,10 @@
           throw err;
         }
 
-        const todayStr = getLocalDateString(0);
-        const tomorrowStr = getLocalDateString(1);
         const headers = getSportApi7Headers();
+        const urls = buildSportApi7FeedUrls(sport);
 
-        const urls = [
-          { label: 'live', url: `${SPORTAPI7_BASE}/sport/${encodeURIComponent(sport)}/events/live`, isLiveFeed: true },
-          { label: `scheduled (${todayStr})`, url: `${SPORTAPI7_BASE}/sport/${encodeURIComponent(sport)}/scheduled-events/${todayStr}`, isLiveFeed: false },
-          { label: `scheduled (${tomorrowStr})`, url: `${SPORTAPI7_BASE}/sport/${encodeURIComponent(sport)}/scheduled-events/${tomorrowStr}`, isLiveFeed: false },
-        ];
-
-        addLog(`Fetching SportAPI7 ${sport} (live + ${todayStr} + ${tomorrowStr})...`, 'info');
+        addLog(`Fetching SportAPI7 ${sport} (${urls.map((u) => u.label).join(' + ')})...`, 'info');
 
         let quotaErrorStatus = null;
 
@@ -3878,8 +3933,11 @@
           state.gemini.isLoading = false;
           renderGeminiChat();
 
-          if (speakReply || state.voice.enabled) {
-            await speakText(cleanReply, { allowHandsFreeContinue: allowHandsFreeContinue || state.voice.isLiveCallActive });
+          if (speakReply || state.voice.enabled || state.voice.isLiveCallActive) {
+            await speakText(cleanReply, {
+              allowHandsFreeContinue: allowHandsFreeContinue || state.voice.isLiveCallActive,
+              forceSpeak: Boolean(speakReply || state.voice.isLiveCallActive),
+            });
           } else {
             if (state.voice.isLiveCallActive) {
               setLiveCallPhase('speaking', cleanReply, false);
