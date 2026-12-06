@@ -956,7 +956,7 @@
         { model: 'gemini-3.5-flash-lite' },
         { model: 'gemini-3.8-flash' },
       ];
-      const GEMINI_FAST_TIMEOUT_MS = 10000;
+      const GEMINI_FAST_TIMEOUT_MS = 20000;
 
       const GAMMA_QA_SYSTEM_INSTRUCTION =
         "You are Gamma, a sharp, composed British tactical AI assistant. Address the user strictly as 'Sir' or 'Boss' in a calm, concise British tactical tone. Never use their first name. Keep responses concise (2 to 4 crisp sentences, plain spoken words with zero markdown symbols or asterisks so text-to-speech reads cleanly), include implied probability math (1 / decimal_odds) when odds are present, and end with a clear tactical call (Enter now or Hold for drift).";
@@ -1971,10 +1971,17 @@
         return state.matches[0] || null;
       }
 
+      function normalizeVoiceTranscript(rawTranscript) {
+        return String(rawTranscript ?? '')
+          .replace(/\b(?:karma|gama)\b/gi, 'G.A.M.M.A.')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
       async function handleSpokenTranscript(rawTranscript, fromLiveCall = false) {
-        const transcript = rawTranscript.trim();
+        const transcript = normalizeVoiceTranscript(rawTranscript);
         if (!transcript) return;
-        const lower = transcript.toLowerCase();
+        const lower = transcript.replace(/G\.A\.M\.M\.A\./gi, 'gamma').toLowerCase();
         addLog(`Voice command: "${transcript}"`, 'info');
 
         if (
@@ -2092,7 +2099,7 @@
               interim += res[0].transcript;
             }
           }
-          const caption = (finalTranscript || interim).trim();
+          const caption = normalizeVoiceTranscript(finalTranscript || interim);
           if (caption) {
             setHudState('listening', `LISTENING: "${caption.toUpperCase()}"`);
             setLiveCallPhase('listening', caption);
@@ -3721,7 +3728,7 @@
         for (let i = 0; i < GEMINI_FALLBACK_CHAIN.length; i++) {
           const entry = GEMINI_FALLBACK_CHAIN[i];
 
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${entry.model}:generateContent`;
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${entry.model}:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
           const controller = new AbortController();
           const timerId = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -3731,7 +3738,6 @@
               signal: controller.signal,
               headers: {
                 'Content-Type': 'application/json',
-                'x-goog-api-key': geminiApiKey,
               },
               body: JSON.stringify({
                 system_instruction: { parts: [{ text: systemInstruction }] },
@@ -3743,11 +3749,18 @@
             const data = await res.json().catch(() => ({}));
 
             if (!res.ok) {
-              const errMsg = data?.error?.message || `Gemini HTTP ${res.status}`;
+              const errDetail = data?.error?.message || res.statusText || 'Request failed';
+              const httpErrMsg = `HTTP ${res.status} (${entry.model}): ${errDetail}`;
               const retryable = [429, 503].includes(res.status);
-              lastError = new Error(errMsg);
+              lastError = new Error(httpErrMsg);
+              addLog(httpErrMsg, 'warn');
               if (retryable && i < GEMINI_FALLBACK_CHAIN.length - 1) {
-                addLog(`Gemini ${entry.model} failed (${res.status}) -> failing over to ${GEMINI_FALLBACK_CHAIN[i + 1].model}...`, 'warn');
+                const nextModel = GEMINI_FALLBACK_CHAIN[i + 1].model;
+                if (state.voice.isLiveCallActive && el.liveCallGammaCaption) {
+                  el.liveCallGammaCaption.textContent = `${httpErrMsg} — retrying ${nextModel}...`;
+                  el.liveCallGammaCaption.className = 'text-xs sm:text-sm font-semibold text-[#ffab00] leading-snug break-words';
+                }
+                addLog(`Failing over from ${entry.model} to ${nextModel}...`, 'warn');
                 continue;
               }
               throw lastError;
