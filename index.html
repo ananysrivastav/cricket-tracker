@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#09090b" />
   <title>iTrack</title>
 
   <!-- Custom App Icons -->
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%230090e7' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%2300d25b' stroke-width='2.5' stroke-dasharray='6 4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%230090e7'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309090b'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%236366f1' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23e5a95c' stroke-width='2.5' stroke-dasharray='6 4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%236366f1'/%3E%3C/svg%3E"
   />
   <link
     rel="apple-touch-icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23191c24'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%230090e7' stroke-width='3.5'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%2300d25b'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111115'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%236366f1' stroke-width='3.5'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23e5a95c'/%3E%3C/svg%3E"
   />
 
-  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <!-- Google Fonts: Inter, JetBrains Mono & Futuristic Tech HUD Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@500;700&family=Share+Tech+Mono&display=swap"
     rel="stylesheet"
   />
 
@@ -32,21 +32,19 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           },
           colors: {
-            corona: {
-              bg: '#000000',
-              card: '#191c24',
-              border: '#2c2e33',
-              well: '#0f1015',
-              wellBorder: '#2a3038',
-              emerald: '#00d25b',
-              violet: '#8f5fe8',
-              cyan: '#0090e7',
-              crimson: '#fc424a',
-              amber: '#ffab00',
+            studio: {
+              bg: '#09090b',
+              card: '#111115',
+              surface: '#16161b',
+              field: '#131318',
+              indigo: '#6366f1',
+              gold: '#e5a95c',
+              sage: '#4ade80',
+              rose: '#f87171',
             },
           },
         },
@@ -57,9 +55,11 @@
   <style>
     html, body {
       overflow-x: hidden;
-      background-color: #000000;
-      color: #f8fafc;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -68,49 +68,377 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Ambient Drifting Radial Mesh Glow */
+    /* Ambient Obsidian Radial Light Washes */
     @keyframes ambientDrift {
-      0%, 100% { transform: translate3d(-4%, -3%, 0) scale(1); }
-      50% { transform: translate3d(4%, 3%, 0) scale(1.06); }
+      0%, 100% { transform: translate3d(-2%, -1.5%, 0) scale(1); }
+      50% { transform: translate3d(2%, 1.5%, 0) scale(1.04); }
     }
     .ambient-glow {
       position: fixed;
-      inset: -20%;
+      inset: -12%;
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(circle at 20% 20%, rgba(143, 95, 232, 0.10), transparent 45%),
-        radial-gradient(circle at 80% 75%, rgba(0, 144, 231, 0.10), transparent 48%);
-      animation: ambientDrift 18s ease-in-out infinite;
+        radial-gradient(ellipse 56% 52% at 14% 78%, rgba(99, 102, 241, 0.14), transparent 68%),
+        radial-gradient(ellipse 52% 48% at 86% 16%, rgba(217, 160, 91, 0.11), transparent 66%),
+        radial-gradient(ellipse 40% 35% at 50% 48%, rgba(99, 102, 241, 0.04), transparent 70%);
+      animation: ambientDrift 22s ease-in-out infinite;
+    }
+    .ambient-wave-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.035;
     }
 
-    /* Corona Card & Metric Well */
+    /* Floating Stadium-Pill Studio Navbar */
+    .studio-navbar {
+      max-width: 1120px;
+      margin-left: auto;
+      margin-right: auto;
+      border-radius: 9999px;
+      background: rgba(18, 18, 22, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    @media (max-width: 639px) {
+      .studio-navbar {
+        border-radius: 26px;
+      }
+    }
+    .studio-nav-divider {
+      width: 1px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+    .studio-status-badge {
+      border: 1px solid rgba(229, 169, 92, 0.35);
+      background: rgba(229, 169, 92, 0.08);
+      color: #e5a95c;
+      border-radius: 9999px;
+    }
+
+    /* Double-Bezel Studio Framing */
+    .studio-bezel-outer {
+      background: rgba(110, 118, 168, 0.14);
+      padding: 6px;
+      border-radius: 26px;
+      border: 1px solid rgba(139, 148, 204, 0.18);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+    }
+    .studio-bezel-inner {
+      background: #111115;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Studio Glass Tile & Well */
     .corona-card {
-      background-color: #191c24;
-      border: 1px solid #2c2e33;
-      border-radius: 12px;
+      background: rgba(20, 20, 25, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
     .corona-well {
-      background-color: #0f1015;
-      border: 1px solid #2a3038;
-      border-radius: 10px;
+      background-color: #0d0d11;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+    }
+    .studio-kpi-tile {
+      background: rgba(20, 20, 25, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .studio-kpi-label {
+      color: #71717a;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .studio-field {
+      background-color: #131318;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #f4f4f6;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .studio-field:focus {
+      outline: none;
+      border-color: rgba(99, 102, 241, 0.55);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
     }
 
-    /* Arc Reactor HUD Core */
+    /* Studio Dark-Glass & CTA Pill Buttons */
+    .studio-pill-btn {
+      background-color: #16161b;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #f4f4f6;
+      border-radius: 9999px;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 120ms ease;
+    }
+    .studio-pill-btn:hover:not(:disabled) {
+      background-color: #1d1d24;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    .studio-cta-light {
+      background-color: #f4f4f6;
+      color: #09090b;
+      border-radius: 9999px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transition: background-color 180ms ease, transform 120ms ease, box-shadow 180ms ease;
+    }
+    .studio-cta-light:hover:not(:disabled) {
+      background-color: #ffffff;
+      box-shadow: 0 12px 30px rgba(255, 255, 255, 0.12);
+    }
+    .studio-cta-indigo {
+      background-color: #5856d6;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      color: #ffffff;
+      border-radius: 9999px;
+      box-shadow: 0 8px 24px rgba(88, 86, 214, 0.25);
+      transition: background-color 180ms ease, transform 120ms ease;
+    }
+    .studio-cta-indigo:hover:not(:disabled) {
+      background-color: #6366f1;
+    }
+
+    /* S.H.A.K.U.N.I. MARK II Holographic Radial Core Visualizer */
     @keyframes reactorSpin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
+    @keyframes reactorSpinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
     @keyframes reactorPulse {
-      0%, 100% { opacity: 0.78; transform: scale(0.95); }
-      50% { opacity: 1; transform: scale(1.06); }
+      0%, 100% { opacity: 0.78; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    .holo-core-shell {
+      --holo-primary: #818cf8;
+      --holo-secondary: #38bdf8;
+      --holo-gold: #e5a95c;
+      --holo-glow: rgba(99, 102, 241, 0.28);
+      --holo-cw-speed: 28s;
+      --holo-ccw-speed: 18s;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    .holo-core-shell[data-hud-mode="listening"] {
+      --holo-primary: #e5a95c;
+      --holo-secondary: #fbbf24;
+      --holo-gold: #e5a95c;
+      --holo-glow: rgba(229, 169, 92, 0.34);
+      --holo-cw-speed: 16s;
+      --holo-ccw-speed: 11s;
+    }
+    .holo-core-shell[data-hud-mode="thinking"],
+    .holo-core-shell[data-hud-mode="analyzing"] {
+      --holo-primary: #6366f1;
+      --holo-secondary: #38bdf8;
+      --holo-gold: #e5a95c;
+      --holo-glow: rgba(99, 102, 241, 0.38);
+      --holo-cw-speed: 11s;
+      --holo-ccw-speed: 7.5s;
+    }
+    .holo-core-shell[data-hud-mode="speaking"] {
+      --holo-primary: #38bdf8;
+      --holo-secondary: #818cf8;
+      --holo-gold: #e5a95c;
+      --holo-glow: rgba(56, 189, 248, 0.36);
+      --holo-cw-speed: 14s;
+      --holo-ccw-speed: 9.5s;
+    }
+    .holo-core-shell[data-hud-mode="target_hit"] {
+      --holo-primary: #f87171;
+      --holo-secondary: #4ade80;
+      --holo-gold: #e5a95c;
+      --holo-glow: rgba(248, 113, 113, 0.38);
+      --holo-cw-speed: 9s;
+      --holo-ccw-speed: 6s;
+    }
+    .holo-svg-layer,
+    .holo-canvas-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .holo-ring-cw {
+      transform-origin: center;
+      transform-box: view-box;
+      animation: reactorSpin var(--holo-cw-speed) linear infinite;
+    }
+    .holo-ring-ccw {
+      transform-origin: center;
+      transform-box: view-box;
+      animation: reactorSpinReverse var(--holo-ccw-speed) linear infinite;
+    }
+    .holo-glass-core {
+      position: relative;
+      z-index: 2;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(circle at 38% 30%, rgba(36, 38, 52, 0.72) 0%, rgba(14, 14, 19, 0.92) 72%, rgba(9, 9, 11, 0.96) 100%);
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      box-shadow: inset 0 1px 10px rgba(255, 255, 255, 0.08), 0 0 22px var(--holo-glow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: border-color 220ms ease, box-shadow 180ms ease;
+    }
+    .holo-core-shell[data-hud-mode="listening"] .holo-glass-core {
+      border-color: rgba(229, 169, 92, 0.48);
+    }
+    .holo-core-shell[data-hud-mode="speaking"] .holo-glass-core {
+      border-color: rgba(56, 189, 248, 0.48);
+    }
+    .holo-core-shell[data-hud-mode="target_hit"] .holo-glass-core {
+      border-color: rgba(248, 113, 113, 0.55);
+    }
+
+    .holo-core-label {
+      font-family: 'Orbitron', 'Share Tech Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-variant-numeric: tabular-nums;
+      color: #7dd3fc;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.9), 0 0 26px rgba(14, 165, 233, 0.5);
+      line-height: 1;
+    }
+
+    /* Mid-Air Floating Voice Captions (Futuristic Segmented Tech HUD + Cyan Glow) */
+    .holo-question-text {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      font-family: 'Share Tech Mono', 'Orbitron', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: #38bdf8;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+      filter: blur(0px);
+      will-change: transform, opacity, filter;
+      pointer-events: none;
+    }
+    .holo-question-text.is-visible {
+      opacity: 0.85;
+      transform: translate3d(0, 0, 0);
+      filter: blur(0px);
+      transition:
+        opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
+        filter 420ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .holo-question-text.is-dissolving {
+      opacity: 0;
+      transform: translate3d(10px, 0, 0);
+      filter: blur(4px);
+      transition:
+        opacity 480ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 480ms cubic-bezier(0.16, 1, 0.3, 1),
+        filter 480ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .holo-response-text {
+      width: 100%;
+      font-family: 'Share Tech Mono', 'Orbitron', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+      font-size: 21px;
+      font-weight: 400;
+      line-height: 1.6;
+      color: #7dd3fc;
+      text-shadow:
+        0 0 8px rgba(56, 189, 248, 0.85),
+        0 0 20px rgba(14, 165, 233, 0.55),
+        0 0 38px rgba(2, 132, 199, 0.35);
+    }
+    .holo-response-text.is-error {
+      color: #fca5a5;
+      text-shadow: 0 0 12px rgba(248, 113, 113, 0.65), 0 4px 24px rgba(0, 0, 0, 0.9);
+    }
+    @keyframes shakuniLiquidWord {
+      0% {
+        opacity: 0;
+        color: #e0f2fe;
+        transform: translate3d(-14px, 0, 0) scale(0.97);
+        filter: blur(6px);
+        text-shadow: 0 0 26px rgba(56, 189, 248, 1), 0 0 42px rgba(14, 165, 233, 0.75);
+      }
+      55% {
+        opacity: 1;
+        color: #bae6fd;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0px);
+        text-shadow: 0 0 14px rgba(56, 189, 248, 0.9), 0 0 28px rgba(14, 165, 233, 0.65);
+      }
+      100% {
+        opacity: 1;
+        color: #7dd3fc;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0px);
+        text-shadow:
+          0 0 8px rgba(56, 189, 248, 0.85),
+          0 0 20px rgba(14, 165, 233, 0.55),
+          0 0 38px rgba(2, 132, 199, 0.35);
+      }
+    }
+    .shakuni-word {
+      display: inline-block;
+      white-space: pre-wrap;
+      will-change: transform, opacity, filter;
+      animation: shakuniLiquidWord 580ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .shakuni-word.is-settled {
+      animation: none;
+      opacity: 1;
+      color: #7dd3fc;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: blur(0px);
+      text-shadow:
+        0 0 8px rgba(56, 189, 248, 0.85),
+        0 0 20px rgba(14, 165, 233, 0.55),
+        0 0 38px rgba(2, 132, 199, 0.35);
+    }
+    .holo-core-shell[data-hud-mode="target_hit"] .holo-glass-core {
+      border-color: rgba(248, 113, 113, 0.55);
     }
     .arc-reactor {
-      --reactor-color: #0090e7;
-      --reactor-secondary: #00d25b;
-      --reactor-speed: 10s;
-      --reactor-pulse-speed: 2.6s;
-      filter: drop-shadow(0 0 8px var(--reactor-color));
+      --reactor-color: #818cf8;
+      --reactor-secondary: #e5a95c;
+      --reactor-speed: 28s;
+      --reactor-pulse-speed: 2.8s;
+      filter: drop-shadow(0 0 6px var(--holo-glow));
       transition: filter 250ms ease;
     }
     .arc-reactor-ring {
@@ -122,44 +450,44 @@
       animation: reactorPulse var(--reactor-pulse-speed) ease-in-out infinite;
     }
     .arc-reactor[data-hud-mode="listening"] {
-      --reactor-color: #fc424a;
-      --reactor-secondary: #ffab00;
-      --reactor-speed: 2.2s;
-      --reactor-pulse-speed: 0.65s;
+      --reactor-color: #e5a95c;
+      --reactor-secondary: #fbbf24;
+      --reactor-speed: 14s;
+      --reactor-pulse-speed: 0.9s;
     }
     .arc-reactor[data-hud-mode="thinking"] {
-      --reactor-color: #ffab00;
-      --reactor-secondary: #fc424a;
-      --reactor-speed: 2.8s;
+      --reactor-color: #6366f1;
+      --reactor-secondary: #38bdf8;
+      --reactor-speed: 10s;
       --reactor-pulse-speed: 0.8s;
     }
     .arc-reactor[data-hud-mode="speaking"] {
-      --reactor-color: #0090e7;
-      --reactor-secondary: #00d25b;
-      --reactor-speed: 3.4s;
-      --reactor-pulse-speed: 0.9s;
+      --reactor-color: #38bdf8;
+      --reactor-secondary: #818cf8;
+      --reactor-speed: 12s;
+      --reactor-pulse-speed: 0.75s;
     }
     .arc-reactor[data-hud-mode="analyzing"] {
-      --reactor-color: #8f5fe8;
-      --reactor-secondary: #0090e7;
-      --reactor-speed: 3.6s;
+      --reactor-color: #6366f1;
+      --reactor-secondary: #c7d2fe;
+      --reactor-speed: 11s;
       --reactor-pulse-speed: 0.9s;
     }
     .arc-reactor[data-hud-mode="target_hit"] {
-      --reactor-color: #fc424a;
-      --reactor-secondary: #00d25b;
-      --reactor-speed: 1.8s;
+      --reactor-color: #f87171;
+      --reactor-secondary: #4ade80;
+      --reactor-speed: 8s;
       --reactor-pulse-speed: 0.55s;
     }
 
-    /* Liquid Sliding Pill Switcher */
+    /* Refined Pill Segmented Control */
     .liquid-switcher {
       position: relative;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      background-color: #0f1015;
-      border: 1px solid #2a3038;
-      border-radius: 12px;
+      background-color: #0d0d10;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 9999px;
       padding: 4px;
       overflow: hidden;
     }
@@ -169,8 +497,11 @@
       bottom: 4px;
       left: 4px;
       width: calc(50% - 4px);
-      border-radius: 9px;
-      transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 260ms ease;
+      border-radius: 9999px;
+      background-color: #1f1f26;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 260ms ease, border-color 260ms ease;
       z-index: 0;
     }
     .liquid-switcher[data-active-index="1"] .liquid-pill-thumb {
@@ -191,18 +522,19 @@
     .liquid-switcher-btn {
       position: relative;
       z-index: 1;
-      min-height: 44px;
+      min-height: 40px;
+      border-radius: 9999px;
       transition: color 220ms ease, transform 120ms ease;
     }
     .liquid-switcher-btn:active {
       transform: scale(0.97);
     }
 
-    /* Liquid Button Sheen & Press Physics */
+    /* Subtle Button Sheen & Press Physics */
     .btn-liquid {
       position: relative;
       overflow: hidden;
-      transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 180ms ease, box-shadow 200ms ease;
+      transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 180ms ease, box-shadow 200ms ease, background-color 180ms ease, border-color 180ms ease;
     }
     .btn-liquid::after {
       content: '';
@@ -211,7 +543,7 @@
       left: -130%;
       width: 65%;
       height: 100%;
-      background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+      background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.12) 50%, transparent 100%);
       transform: skewX(-20deg);
       transition: left 550ms ease;
       pointer-events: none;
@@ -224,28 +556,28 @@
       transform: scale(0.97);
     }
 
-    /* Liquid Live Tracking Gradient Bar */
+    /* Subtle Indigo/Gold Live Tracking Bar */
     @keyframes liquidFlow {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
     .liquid-tracking-bar {
-      height: 4px;
+      height: 3px;
       width: 100%;
-      background: linear-gradient(90deg, #00d25b, #0090e7, #8f5fe8, #00d25b);
+      background: linear-gradient(90deg, #6366f1, #e5a95c, #818cf8, #6366f1);
       background-size: 200% 200%;
-      animation: liquidFlow 3.2s ease infinite;
+      animation: liquidFlow 3.8s ease infinite;
     }
 
-    /* Liquid Odds Update Flash */
+    /* Refined Odds Update Flash */
     @keyframes flashEmerald {
-      0% { box-shadow: inset 0 0 0 1px rgba(0, 210, 91, 0.9), 0 0 16px rgba(0, 210, 91, 0.35); background-color: rgba(0, 210, 91, 0.14); }
-      100% { box-shadow: none; background-color: #0f1015; }
+      0% { box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.55); background-color: rgba(74, 222, 128, 0.09); }
+      100% { box-shadow: none; background-color: #0d0d11; }
     }
     @keyframes flashCrimson {
-      0% { box-shadow: inset 0 0 0 1px rgba(252, 66, 74, 0.9), 0 0 16px rgba(252, 66, 74, 0.35); background-color: rgba(252, 66, 74, 0.14); }
-      100% { box-shadow: none; background-color: #0f1015; }
+      0% { box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.55); background-color: rgba(248, 113, 113, 0.09); }
+      100% { box-shadow: none; background-color: #0d0d11; }
     }
     .odds-flash-emerald { animation: flashEmerald 950ms ease-out; }
     .odds-flash-crimson { animation: flashCrimson 950ms ease-out; }
@@ -262,80 +594,81 @@
 
     /* Target Hit Pulse */
     @keyframes targetPulse {
-      0%, 100% { border-color: #fc424a; box-shadow: 0 0 0 1px rgba(252, 66, 74, 0.35); }
-      50% { border-color: #ffab00; box-shadow: 0 0 22px rgba(252, 66, 74, 0.4); }
+      0%, 100% { border-color: rgba(248, 113, 113, 0.65); box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.22); }
+      50% { border-color: rgba(229, 169, 92, 0.75); box-shadow: 0 0 22px rgba(248, 113, 113, 0.25); }
     }
-    .target-hit-pulse { animation: targetPulse 1s ease-in-out infinite; }
+    .target-hit-pulse { animation: targetPulse 1.2s ease-in-out infinite; }
 
     /* Mic Listening Pulse */
     @keyframes micPulse {
-      0%, 100% { box-shadow: 0 0 16px rgba(252, 66, 74, 0.55); }
-      50% { box-shadow: 0 0 24px rgba(252, 66, 74, 0.85); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.45); }
+      50% { box-shadow: 0 0 18px 2px rgba(248, 113, 113, 0.55); }
     }
     .mic-listening {
-      animation: micPulse 1.15s infinite;
+      animation: micPulse 1.2s infinite;
     }
 
-    /* High-Contrast Icon-Only Header Controls */
+    /* Compact Circular Dark-Glass Header Controls (36x36) */
     .hud-icon-btn {
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
-      min-height: 44px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 200ms ease, transform 120ms ease;
     }
     .hud-icon-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
     .hud-icon-off {
-      background-color: #14171f;
-      border: 1px solid #262a34;
-      color: #5a6275;
+      background-color: #16161b;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #71717a;
       box-shadow: none;
     }
     .hud-icon-off:hover {
-      border-color: #3a404f;
-      color: #8b95ab;
+      background-color: #1d1d24;
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #e4e4e7;
     }
     .hud-icon-mic-on {
-      background-color: rgba(252, 66, 74, 0.22);
-      border: 1px solid #fc424a;
-      color: #ffffff;
-      box-shadow: 0 0 16px rgba(252, 66, 74, 0.55);
+      background-color: rgba(248, 113, 113, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+      box-shadow: 0 0 14px rgba(248, 113, 113, 0.30);
     }
     .hud-icon-loop-on {
-      background-color: rgba(0, 144, 231, 0.22);
-      border: 1px solid #0090e7;
-      color: #ffffff;
-      box-shadow: 0 0 14px rgba(0, 144, 231, 0.50);
+      background-color: rgba(99, 102, 241, 0.18);
+      border: 1px solid rgba(99, 102, 241, 0.55);
+      color: #e0e7ff;
+      box-shadow: 0 0 14px rgba(99, 102, 241, 0.28);
     }
     .hud-icon-voice-on {
-      background-color: rgba(0, 210, 91, 0.20);
-      border: 1px solid #00d25b;
-      color: #ffffff;
-      box-shadow: 0 0 14px rgba(0, 210, 91, 0.45);
+      background-color: rgba(229, 169, 92, 0.14);
+      border: 1px solid rgba(229, 169, 92, 0.45);
+      color: #f4d6a8;
+      box-shadow: 0 0 12px rgba(229, 169, 92, 0.22);
     }
     .hud-icon-wake-on {
-      background-color: rgba(255, 171, 0, 0.20);
-      border: 1px solid #ffab00;
-      color: #ffffff;
-      box-shadow: 0 0 14px rgba(255, 171, 0, 0.45);
+      background-color: rgba(229, 169, 92, 0.18);
+      border: 1px solid rgba(229, 169, 92, 0.55);
+      color: #fde6ba;
+      box-shadow: 0 0 14px rgba(229, 169, 92, 0.26);
     }
     .hud-icon-ai-on {
-      background-color: rgba(143, 95, 232, 0.22);
-      border: 1px solid #8f5fe8;
-      color: #ffffff;
-      box-shadow: 0 0 14px rgba(143, 95, 232, 0.50);
+      background-color: rgba(99, 102, 241, 0.20);
+      border: 1px solid rgba(129, 140, 248, 0.55);
+      color: #e0e7ff;
+      box-shadow: 0 0 14px rgba(99, 102, 241, 0.30);
     }
     .hud-icon-keys-on {
-      background-color: rgba(0, 144, 231, 0.16);
-      border: 1px solid #0090e7;
-      color: #ffffff;
-      box-shadow: 0 0 12px rgba(0, 144, 231, 0.40);
+      background-color: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      color: #f4f4f6;
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.24);
     }
 
     /* Bottom Sheet Drawer Transition */
@@ -353,356 +686,400 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-black text-slate-100 antialiased selection:bg-[#0090e7]/30 selection:text-white">
+<body class="min-h-screen bg-[#09090b] text-[#f4f4f6] antialiased selection:bg-[#6366f1]/30 selection:text-white">
   <div class="ambient-glow" aria-hidden="true"></div>
+  <svg class="ambient-wave-backdrop" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-80 280 C 260 120, 560 440, 920 260 C 1180 130, 1340 240, 1520 180" fill="none" stroke="#ffffff" stroke-width="1.5" />
+    <path d="M-80 390 C 280 240, 580 540, 940 360 C 1200 230, 1360 340, 1520 290" fill="none" stroke="#a5b4fc" stroke-width="1.2" />
+    <path d="M-80 530 C 310 380, 620 670, 980 490 C 1220 370, 1380 470, 1520 420" fill="none" stroke="#e5a95c" stroke-width="1" />
+    <path d="M-80 680 C 320 520, 640 780, 1020 610 C 1260 510, 1400 590, 1520 560" fill="none" stroke="#ffffff" stroke-width="1" />
+  </svg>
 
   <!-- =========================================================
        1. ONE-TIME ONBOARDING GATE
        ========================================================= -->
   <main id="setupGate" class="hidden relative z-10 min-h-screen flex items-center justify-center px-3 py-6">
-    <section class="corona-card w-full max-w-lg p-5 sm:p-7 shadow-2xl space-y-5">
-      <div class="flex items-center gap-3 border-b border-[#2c2e33] pb-4">
-        <svg class="arc-reactor h-11 w-11 shrink-0" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="32" r="27" fill="none" stroke="#2c2e33" stroke-width="2" />
-          <circle class="arc-reactor-ring" cx="32" cy="32" r="21" fill="none" stroke="var(--reactor-color)" stroke-width="3" stroke-dasharray="18 8 6 8" />
-          <circle class="arc-reactor-core" cx="32" cy="32" r="9" fill="var(--reactor-secondary)" fill-opacity="0.85" />
-        </svg>
-        <div class="min-w-0">
-          <span class="tabular-nums text-[10px] font-bold uppercase tracking-widest text-[#0090e7]">SYSTEM BOOTSTRAP</span>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">S.H.A.K.U.N.I. // TERMINAL INITIALIZATION</h1>
-        </div>
-      </div>
-
-      <form id="setupGateForm" class="space-y-3.5">
-        <div>
-          <label for="gateRapidApiKey" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-            RapidAPI Key (SportAPI7) <span class="text-[#00d25b]">*</span>
-          </label>
-          <div class="relative">
-            <input id="gateRapidApiKey" type="password" autocomplete="off" placeholder="x-rapidapi-key"
-              class="w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3.5 py-2.5 pr-16 text-base text-white placeholder-slate-500 focus:border-[#00d25b] focus:outline-none" />
-            <button type="button" data-toggle-secret="gateRapidApiKey"
-              class="absolute inset-y-0 right-0 px-3.5 text-xs font-semibold text-slate-400 hover:text-white min-h-[44px]">Show</button>
+    <div class="studio-bezel-outer w-full max-w-lg">
+      <section class="studio-bezel-inner p-5 sm:p-7 space-y-5">
+        <div class="flex items-center gap-3.5 border-b border-white/[0.06] pb-4">
+          <svg class="arc-reactor h-10 w-10 shrink-0" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+            <circle class="arc-reactor-ring" cx="32" cy="32" r="21" fill="none" stroke="var(--reactor-color)" stroke-width="2.5" stroke-dasharray="18 8 6 8" />
+            <circle class="arc-reactor-core" cx="32" cy="32" r="8.5" fill="var(--reactor-secondary)" fill-opacity="0.85" />
+          </svg>
+          <div class="min-w-0">
+            <span class="tabular-nums text-[10px] font-semibold uppercase tracking-[0.14em] text-[#e5a95c]">SYSTEM BOOTSTRAP</span>
+            <h1 class="text-base sm:text-lg font-semibold tracking-tight text-[#f4f4f6]">S.H.A.K.U.N.I. // STUDIO INITIALIZATION</h1>
           </div>
         </div>
 
-        <div>
-          <label for="gateGeminiKey" class="block text-xs font-semibold uppercase tracking-wider text-[#8f5fe8] mb-1.5">
-            Gemini API Key (Google AI Studio)
-          </label>
-          <div class="relative">
-            <input id="gateGeminiKey" type="password" autocomplete="off" placeholder="AIza... or AQ..."
-              class="w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3.5 py-2.5 pr-16 text-base text-white placeholder-slate-500 focus:border-[#8f5fe8] focus:outline-none" />
-            <button type="button" data-toggle-secret="gateGeminiKey"
-              class="absolute inset-y-0 right-0 px-3.5 text-xs font-semibold text-slate-400 hover:text-white min-h-[44px]">Show</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <form id="setupGateForm" class="space-y-3.5">
           <div>
-            <label for="gateTgToken" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-              Telegram Bot Token
+            <label for="gateRapidApiKey" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-400 mb-1.5">
+              RapidAPI Key (SportAPI7) <span class="text-[#e5a95c]">*</span>
             </label>
             <div class="relative">
-              <input id="gateTgToken" type="password" autocomplete="off" placeholder="123456:ABC..."
-                class="w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3.5 py-2.5 pr-16 text-base text-white placeholder-slate-500 focus:border-[#0090e7] focus:outline-none" />
-              <button type="button" data-toggle-secret="gateTgToken"
-                class="absolute inset-y-0 right-0 px-3.5 text-xs font-semibold text-slate-400 hover:text-white min-h-[44px]">Show</button>
+              <input id="gateRapidApiKey" type="password" autocomplete="off" placeholder="x-rapidapi-key"
+                class="studio-field w-full rounded-xl px-3.5 py-2.5 pr-16 text-base placeholder-zinc-600" />
+              <button type="button" data-toggle-secret="gateRapidApiKey"
+                class="absolute inset-y-0 right-0 px-3.5 text-xs font-medium text-zinc-400 hover:text-white min-h-[44px]">Show</button>
             </div>
           </div>
 
           <div>
-            <label for="gateTgChatId" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-              Telegram Chat ID
+            <label for="gateGeminiKey" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a5b4fc] mb-1.5">
+              Gemini API Key (Google AI Studio)
             </label>
-            <input id="gateTgChatId" type="text" autocomplete="off" placeholder="987654321"
-              class="w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:border-[#0090e7] focus:outline-none" />
+            <div class="relative">
+              <input id="gateGeminiKey" type="password" autocomplete="off" placeholder="AIza... or AQ..."
+                class="studio-field w-full rounded-xl px-3.5 py-2.5 pr-16 text-base placeholder-zinc-600" />
+              <button type="button" data-toggle-secret="gateGeminiKey"
+                class="absolute inset-y-0 right-0 px-3.5 text-xs font-medium text-zinc-400 hover:text-white min-h-[44px]">Show</button>
+            </div>
           </div>
-        </div>
 
-        <div>
-          <label for="gateTheOddsKey" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-            The Odds API Key <span class="text-slate-500 font-normal">(Optional Backup)</span>
-          </label>
-          <div class="relative">
-            <input id="gateTheOddsKey" type="password" autocomplete="off" placeholder="Optional backup key"
-              class="w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3.5 py-2.5 pr-16 text-base text-white placeholder-slate-500 focus:border-[#0090e7] focus:outline-none" />
-            <button type="button" data-toggle-secret="gateTheOddsKey"
-              class="absolute inset-y-0 right-0 px-3.5 text-xs font-semibold text-slate-400 hover:text-white min-h-[44px]">Show</button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="gateTgToken" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-400 mb-1.5">
+                Telegram Bot Token
+              </label>
+              <div class="relative">
+                <input id="gateTgToken" type="password" autocomplete="off" placeholder="123456:ABC..."
+                  class="studio-field w-full rounded-xl px-3.5 py-2.5 pr-16 text-base placeholder-zinc-600" />
+                <button type="button" data-toggle-secret="gateTgToken"
+                  class="absolute inset-y-0 right-0 px-3.5 text-xs font-medium text-zinc-400 hover:text-white min-h-[44px]">Show</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="gateTgChatId" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-400 mb-1.5">
+                Telegram Chat ID
+              </label>
+              <input id="gateTgChatId" type="text" autocomplete="off" placeholder="987654321"
+                class="studio-field w-full rounded-xl px-3.5 py-2.5 text-base placeholder-zinc-600" />
+            </div>
           </div>
-        </div>
 
-        <p id="gateErrorMsg" class="hidden text-xs font-medium text-[#fc424a]"></p>
+          <div>
+            <label for="gateTheOddsKey" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-400 mb-1.5">
+              The Odds API Key <span class="text-zinc-500 font-normal">(Optional Backup)</span>
+            </label>
+            <div class="relative">
+              <input id="gateTheOddsKey" type="password" autocomplete="off" placeholder="Optional backup key"
+                class="studio-field w-full rounded-xl px-3.5 py-2.5 pr-16 text-base placeholder-zinc-600" />
+              <button type="button" data-toggle-secret="gateTheOddsKey"
+                class="absolute inset-y-0 right-0 px-3.5 text-xs font-medium text-zinc-400 hover:text-white min-h-[44px]">Show</button>
+            </div>
+          </div>
 
-        <button type="submit"
-          class="btn-liquid w-full min-h-[48px] rounded-xl bg-[#00d25b] hover:bg-[#00e363] text-black font-extrabold text-sm tracking-wide shadow-lg shadow-[#00d25b]/20">
-          Save &amp; Initialize HUD
-        </button>
-      </form>
-    </section>
+          <p id="gateErrorMsg" class="hidden text-xs font-medium text-[#f87171]"></p>
+
+          <button type="submit"
+            class="btn-liquid studio-cta-light w-full min-h-[46px] font-semibold text-sm tracking-tight">
+            Save &amp; Initialize HUD
+          </button>
+        </form>
+      </section>
+    </div>
   </main>
 
   <!-- =========================================================
        2. MAIN S.H.A.K.U.N.I. HUD
        ========================================================= -->
-  <div id="hudShell" class="hidden relative z-10 mx-auto max-w-7xl px-3 py-3.5 sm:px-6 sm:py-5 space-y-3.5">
+  <div id="hudShell" class="hidden relative z-10 mx-auto max-w-[1120px] px-3 py-4 sm:px-6 sm:py-6 space-y-5">
 
-    <!-- Minimal Icon-Only Tactical Header -->
-    <header class="corona-card px-3 py-2.5 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+    <!-- Floating Stadium-Pill Studio Navbar -->
+    <header class="studio-navbar px-3.5 py-2 sm:px-5 sm:py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">
+      <!-- Left: MARK II Mini Holographic Core + Wordmark -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <!-- Animated Arc Reactor SVG Core -->
-        <svg id="arcReactorSvg" data-hud-mode="standby" class="arc-reactor h-9 w-9 sm:h-10 sm:w-10 shrink-0" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="32" r="28" fill="none" stroke="#2c2e33" stroke-width="2" />
-          <circle class="arc-reactor-ring" cx="32" cy="32" r="22" fill="none" stroke="var(--reactor-color)" stroke-width="3" stroke-dasharray="16 7 6 7" />
-          <circle cx="32" cy="32" r="14" fill="none" stroke="var(--reactor-secondary)" stroke-opacity="0.55" stroke-width="1.5" />
-          <circle class="arc-reactor-core" cx="32" cy="32" r="8" fill="var(--reactor-color)" />
-        </svg>
+        <div id="navHoloShell" data-hud-mode="standby" class="holo-core-shell w-[42px] h-[42px] shrink-0">
+          <svg id="arcReactorSvg" data-hud-mode="standby" class="arc-reactor holo-svg-layer" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="29" fill="none" stroke="rgba(129, 140, 248, 0.22)" stroke-width="1" stroke-dasharray="6 4 2 4" />
+            <g class="holo-ring-cw">
+              <circle cx="32" cy="32" r="26" fill="none" stroke="var(--holo-primary)" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="14 6 3 6" />
+              <line x1="32" y1="3" x2="32" y2="7" stroke="#e5a95c" stroke-width="1.6" stroke-linecap="round" />
+              <line x1="32" y1="57" x2="32" y2="61" stroke="#e5a95c" stroke-width="1.6" stroke-linecap="round" />
+              <line x1="3" y1="32" x2="7" y2="32" stroke="#818cf8" stroke-width="1.4" stroke-linecap="round" />
+              <line x1="57" y1="32" x2="61" y2="32" stroke="#818cf8" stroke-width="1.4" stroke-linecap="round" />
+            </g>
+            <g class="holo-ring-ccw">
+              <circle cx="32" cy="32" r="19" fill="none" stroke="var(--holo-secondary)" stroke-opacity="0.65" stroke-width="1.2" stroke-dasharray="7 5 2 5" />
+            </g>
+            <circle cx="32" cy="32" r="11" fill="rgba(17, 17, 21, 0.85)" stroke="var(--holo-primary)" stroke-opacity="0.45" stroke-width="1" />
+          </svg>
+          <canvas id="navHoloCanvas" width="84" height="84" class="holo-canvas-layer" aria-hidden="true"></canvas>
+        </div>
         <div class="flex items-center gap-2 min-w-0">
-          <h1 class="text-base sm:text-lg font-extrabold tracking-wider text-white">S.H.A.K.U.N.I.</h1>
-          <span id="hudModeDot" class="h-2 w-2 rounded-full bg-[#0090e7]" title="Status"></span>
+          <h1 class="text-sm sm:text-[15px] font-semibold tracking-[0.12em] text-white">S.H.A.K.U.N.I.</h1>
+          <span id="hudModeDot" class="h-1.5 w-1.5 rounded-full bg-[#818cf8]" title="Status"></span>
         </div>
       </div>
 
-      <!-- 6 High-Contrast Icon-Only Controls -->
-      <div class="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
-        <!-- 1. Microphone (Talk to S.H.A.K.U.N.I.) -->
-        <button id="headerMicBtn" type="button" aria-label="Talk to S.H.A.K.U.N.I." title="Talk to S.H.A.K.U.N.I."
-          class="hud-icon-btn hud-icon-off">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-            <line x1="12" x2="12" y1="19" y2="22" />
-          </svg>
-        </button>
+      <!-- Center: Clean Text-Link Navigation / Status Items with Subtle Vertical Hairlines -->
+      <nav aria-label="Studio Sections" class="hidden lg:flex items-center gap-3.5 text-xs font-medium text-zinc-400">
+        <a href="#matchesGrid" class="hover:text-white transition-colors">Odds Desk</a>
+        <span class="studio-nav-divider" aria-hidden="true"></span>
+        <a href="#telemetryTicker" class="hover:text-white transition-colors">Telemetry</a>
+        <span class="studio-nav-divider" aria-hidden="true"></span>
+        <a href="#activityLog" class="hover:text-white transition-colors">Studio Log</a>
+        <span class="studio-nav-divider" aria-hidden="true"></span>
+        <span class="text-zinc-300">XTTS-v2</span>
+      </nav>
 
-        <!-- 2. Hands-Free Loop (Continuous Voice Loop) -->
-        <button id="handsFreeToggleBtn" type="button" aria-label="Continuous Voice Loop" title="Continuous Voice Loop"
-          class="hud-icon-btn hud-icon-off">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-            <path d="M3 3v5h5" />
-            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-            <path d="M16 16h5v5" />
-          </svg>
-        </button>
+      <!-- Right: 6 Compact Circular Dark-Glass Icon Buttons + Warm Amber Status Badge -->
+      <div class="flex items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto">
+        <div class="flex items-center gap-1.5">
+          <!-- 1. Microphone (Talk to S.H.A.K.U.N.I.) -->
+          <button id="headerMicBtn" type="button" aria-label="Talk to S.H.A.K.U.N.I." title="Talk to S.H.A.K.U.N.I."
+            class="hud-icon-btn hud-icon-off">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" x2="12" y1="19" y2="22" />
+            </svg>
+          </button>
 
-        <!-- 3. Voice Output (Voice HUD Audio) -->
-        <button id="voiceHudToggleBtn" type="button" aria-label="Voice HUD Audio" title="Voice HUD Audio"
-          class="hud-icon-btn hud-icon-voice-on">
-          <svg id="voiceIconOn" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-          </svg>
-          <svg id="voiceIconOff" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-            <line x1="22" x2="16" y1="9" y2="15" />
-            <line x1="16" x2="22" y1="9" y2="15" />
-          </svg>
-        </button>
+          <!-- 2. Hands-Free Loop (Continuous Voice Loop) -->
+          <button id="handsFreeToggleBtn" type="button" aria-label="Continuous Voice Loop" title="Continuous Voice Loop"
+            class="hud-icon-btn hud-icon-off">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+          </button>
 
-        <!-- 4. Screen Wake Lock (Keep Screen Awake) -->
-        <button id="wakeLockBtn" type="button" aria-label="Keep Screen Awake" title="Keep Screen Awake"
-          class="hud-icon-btn hud-icon-off">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2" />
-            <path d="M12 20v2" />
-            <path d="m4.93 4.93 1.41 1.41" />
-            <path d="m17.66 17.66 1.41 1.41" />
-            <path d="M2 12h2" />
-            <path d="M20 12h2" />
-            <path d="m6.34 17.66-1.41 1.41" />
-            <path d="m19.07 4.93-1.41 1.41" />
-          </svg>
-        </button>
+          <!-- 3. Voice Output (Voice HUD Audio) -->
+          <button id="voiceHudToggleBtn" type="button" aria-label="Voice HUD Audio" title="Voice HUD Audio"
+            class="hud-icon-btn hud-icon-voice-on">
+            <svg id="voiceIconOn" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg id="voiceIconOff" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="22" x2="16" y1="9" y2="15" />
+              <line x1="16" x2="22" y1="9" y2="15" />
+            </svg>
+          </button>
 
-        <!-- 5. AI Advisor Drawer (S.H.A.K.U.N.I. Q&A) -->
-        <button id="openGeminiDrawerBtn" type="button" aria-label="S.H.A.K.U.N.I. Q&amp;A" title="S.H.A.K.U.N.I. Q&amp;A"
-          class="hud-icon-btn hud-icon-off">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            <path d="m12 7 1.1 2.4L15.5 10.5 13.1 11.6 12 14l-1.1-2.4L8.5 10.5l2.4-1.1Z" />
-          </svg>
-        </button>
+          <!-- 4. Screen Wake Lock (Keep Screen Awake) -->
+          <button id="wakeLockBtn" type="button" aria-label="Keep Screen Awake" title="Keep Screen Awake"
+            class="hud-icon-btn hud-icon-off">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+          </button>
 
-        <!-- 6. Credentials & Settings (Keys & Diagnostics) -->
-        <button id="openKeysModalBtn" type="button" aria-label="Keys &amp; Diagnostics" title="Keys &amp; Diagnostics"
-          class="hud-icon-btn hud-icon-off">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-        </button>
+          <!-- 5. AI Advisor Drawer (S.H.A.K.U.N.I. Q&A) -->
+          <button id="openGeminiDrawerBtn" type="button" aria-label="S.H.A.K.U.N.I. Q&amp;A" title="S.H.A.K.U.N.I. Q&amp;A"
+            class="hud-icon-btn hud-icon-off">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              <path d="m12 7 1.1 2.4L15.5 10.5 13.1 11.6 12 14l-1.1-2.4L8.5 10.5l2.4-1.1Z" />
+            </svg>
+          </button>
+
+          <!-- 6. Credentials & Settings (Keys & Diagnostics) -->
+          <button id="openKeysModalBtn" type="button" aria-label="Keys &amp; Diagnostics" title="Keys &amp; Diagnostics"
+            class="hud-icon-btn hud-icon-off">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+
+        <span class="studio-status-badge hidden sm:inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold tracking-wide shrink-0">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#e5a95c]"></span>
+          STUDIO
+        </span>
       </div>
     </header>
 
     <!-- Target Hit Banner -->
-    <section id="alertBanner" class="hidden corona-card target-hit-pulse p-4 bg-[#fc424a]/10 border-2 border-[#fc424a]" role="alert">
+    <section id="alertBanner" class="hidden corona-card target-hit-pulse p-4 bg-[#f87171]/10 border border-[#f87171]/50" role="alert">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="min-w-0 space-y-1">
-          <span class="inline-flex items-center rounded-md bg-[#fc424a] px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+          <span class="inline-flex items-center rounded-full bg-[#f87171]/20 border border-[#f87171]/40 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#fecaca]">
             TARGET HIT — AUTO-STOPPED
           </span>
-          <h2 id="alertBannerTitle" class="text-base sm:text-lg font-bold text-white break-words"></h2>
-          <p id="alertBannerDetails" class="text-xs sm:text-sm text-slate-200 tabular-nums break-words"></p>
+          <h2 id="alertBannerTitle" class="text-base sm:text-lg font-semibold text-white break-words"></h2>
+          <p id="alertBannerDetails" class="text-xs sm:text-sm text-zinc-300 tabular-nums break-words"></p>
         </div>
         <button id="dismissAlertBtn" type="button"
-          class="btn-liquid min-h-[44px] shrink-0 rounded-xl border border-[#2c2e33] bg-[#0f1015] px-4 py-2 text-xs font-bold text-white hover:bg-slate-900">
+          class="btn-liquid studio-pill-btn min-h-[40px] shrink-0 px-4 py-2 text-xs font-semibold">
           Mute &amp; Dismiss
         </button>
       </div>
     </section>
 
-    <!-- 4 Compact Top KPI Tiles -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-      <div class="corona-card p-3 sm:p-4">
-        <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">SPORT</div>
-        <div id="kpiSport" class="mt-1 text-base sm:text-lg font-extrabold text-[#00d25b] truncate">CRICKET</div>
+    <!-- 4 Low-Profile Dark-Glass Top KPI Tiles -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="studio-kpi-tile px-4 py-3.5">
+        <div class="studio-kpi-label">SPORT</div>
+        <div id="kpiSport" class="mt-1.5 text-base sm:text-lg font-semibold text-[#f4f4f6] truncate">CRICKET</div>
       </div>
 
-      <div class="corona-card p-3 sm:p-4">
-        <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">EVENTS</div>
-        <div id="kpiEvents" class="mt-1 text-base sm:text-lg font-bold text-white tabular-nums">0 / 0 LIVE</div>
+      <div class="studio-kpi-tile px-4 py-3.5">
+        <div class="studio-kpi-label">EVENTS</div>
+        <div id="kpiEvents" class="mt-1.5 text-base sm:text-lg font-semibold text-[#f4f4f6] tabular-nums">0 / 0 LIVE</div>
       </div>
 
-      <div class="corona-card p-3 sm:p-4">
-        <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">ACTIVE TRACKER</div>
-        <div id="kpiTracker" class="mt-1 text-base sm:text-lg font-bold text-[#ffab00] tabular-nums truncate">IDLE</div>
+      <div class="studio-kpi-tile px-4 py-3.5">
+        <div class="studio-kpi-label">ACTIVE TRACKER</div>
+        <div id="kpiTracker" class="mt-1.5 text-base sm:text-lg font-semibold text-[#e5a95c] tabular-nums truncate">IDLE</div>
       </div>
 
-      <div class="corona-card p-3 sm:p-4">
-        <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">ENGINE</div>
-        <div id="kpiEngine" class="mt-1 text-base sm:text-lg font-bold text-[#0090e7] tabular-nums truncate">SPORTAPI7</div>
+      <div class="studio-kpi-tile px-4 py-3.5">
+        <div class="studio-kpi-label">ENGINE</div>
+        <div id="kpiEngine" class="mt-1.5 text-base sm:text-lg font-semibold text-[#818cf8] tabular-nums truncate">SPORTAPI7</div>
       </div>
     </section>
 
     <!-- Single-Line Monospace Telemetry Ticker -->
-    <div class="corona-well px-3.5 py-2.5 flex items-center gap-2 overflow-hidden">
-      <span id="telemetryTickerDot" class="h-2 w-2 shrink-0 rounded-full bg-[#00d25b]"></span>
-      <div id="telemetryTicker" class="tabular-nums text-xs font-bold tracking-wide text-[#0090e7] truncate">
+    <div class="corona-well px-4 py-2.5 flex items-center gap-2.5 overflow-hidden">
+      <span id="telemetryTickerDot" class="h-2 w-2 shrink-0 rounded-full bg-[#818cf8]"></span>
+      <div id="telemetryTicker" class="tabular-nums text-xs font-medium tracking-wide text-zinc-300 truncate">
         TELEMETRY STANDBY — READY, SIR
       </div>
     </div>
 
     <!-- Active Tracking Status Bar -->
-    <section id="trackerPanel" class="hidden corona-card overflow-hidden">
-      <div class="p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div class="min-w-0 space-y-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="trackerStatePill" class="rounded-md px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider bg-[#00d25b]/20 text-[#00d25b] border border-[#00d25b]/40">
-              TRACKING
-            </span>
-            <span id="trackerTournament" class="text-xs font-medium text-slate-400 truncate"></span>
+    <section id="trackerPanel" class="hidden studio-bezel-outer">
+      <div class="studio-bezel-inner overflow-hidden">
+        <div class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="min-w-0 space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="trackerStatePill" class="rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-[#4ade80]/10 text-[#4ade80] border border-[#4ade80]/30">
+                TRACKING
+              </span>
+              <span id="trackerTournament" class="text-xs font-medium text-zinc-400 truncate"></span>
+            </div>
+            <h3 id="trackerMatchTitle" class="text-sm sm:text-base font-semibold text-[#f4f4f6] break-words"></h3>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400">
+              <span>Pick: <strong id="trackerWatchedTeam" class="text-[#f4f4f6] font-semibold"></strong></span>
+              <span>Target: <strong id="trackerTargetOdds" class="tabular-nums text-[#e5a95c] font-semibold"></strong></span>
+              <span>Live: <strong id="trackerLiveOdds" class="tabular-nums text-[#4ade80] font-semibold"></strong></span>
+            </div>
           </div>
-          <h3 id="trackerMatchTitle" class="text-sm sm:text-base font-bold text-white break-words"></h3>
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300">
-            <span>Pick: <strong id="trackerWatchedTeam" class="text-[#00d25b]"></strong></span>
-            <span>Target: <strong id="trackerTargetOdds" class="tabular-nums text-[#ffab00]"></strong></span>
-            <span>Live: <strong id="trackerLiveOdds" class="tabular-nums text-white"></strong></span>
-          </div>
-        </div>
 
-        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3">
-          <div class="text-left lg:text-right text-xs text-slate-400 tabular-nums space-y-0.5">
-            <div>Polls: <span id="trackerPollCount" class="text-white font-bold">0</span> • <span id="trackerLastChecked">--</span></div>
-            <div id="trackerCountdownRow">Next poll: <span id="trackerCountdown" class="text-[#00d25b] font-bold">45s</span></div>
-          </div>
-          <button id="stopTrackingBtn" type="button"
-            class="btn-liquid min-h-[44px] rounded-xl bg-[#fc424a] hover:bg-[#ff565d] disabled:opacity-40 px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-white">
-            Stop Tracking
-          </button>
-        </div>
-      </div>
-      <div id="trackerPanelLiquidBar" class="liquid-tracking-bar"></div>
-    </section>
-
-    <!-- Clean Control Toolbar: Engine Switcher + Sport Switcher + Load Button -->
-    <section class="corona-card p-3.5 sm:p-4 space-y-3">
-      <!-- Engine Selector Pill Bar -->
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-        <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 shrink-0">DATA ENGINE</span>
-        <div id="engineSwitcher" class="liquid-switcher liquid-switcher-3 flex-1" data-active-index="0" role="tablist" aria-label="Data Engine">
-          <div class="liquid-pill-thumb bg-[#0090e7]"></div>
-          <button type="button" data-engine-mode="auto" class="liquid-switcher-btn text-[11px] sm:text-xs font-extrabold text-white">
-            AUTO FAILOVER
-          </button>
-          <button type="button" data-engine-mode="sportapi7" class="liquid-switcher-btn text-[11px] sm:text-xs font-extrabold text-slate-400">
-            SPORTAPI7
-          </button>
-          <button type="button" data-engine-mode="the_odds_api" class="liquid-switcher-btn text-[11px] sm:text-xs font-extrabold text-slate-400">
-            THE ODDS API
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-12 gap-2 items-center">
-        <!-- Liquid Sport Switcher -->
-        <div class="col-span-7 sm:col-span-8">
-          <div id="sportSwitcher" class="liquid-switcher" data-active-index="0" role="tablist" aria-label="Sport">
-            <div class="liquid-pill-thumb bg-[#00d25b]"></div>
-            <button type="button" data-sport="cricket" class="liquid-switcher-btn text-[11px] sm:text-sm font-extrabold text-black">
-              🏏 CRICKET
-            </button>
-            <button type="button" data-sport="tennis" class="liquid-switcher-btn text-[11px] sm:text-sm font-extrabold text-slate-400">
-              🎾 TENNIS
+          <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3">
+            <div class="text-left lg:text-right text-xs text-zinc-400 tabular-nums space-y-0.5">
+              <div>Polls: <span id="trackerPollCount" class="text-white font-semibold">0</span> • <span id="trackerLastChecked">--</span></div>
+              <div id="trackerCountdownRow">Next poll: <span id="trackerCountdown" class="text-[#818cf8] font-semibold">45s</span></div>
+            </div>
+            <button id="stopTrackingBtn" type="button"
+              class="btn-liquid min-h-[40px] rounded-full border border-[#f87171]/40 bg-[#f87171]/15 hover:bg-[#f87171]/25 disabled:opacity-40 px-4 py-2 text-xs font-semibold tracking-wide text-[#fecaca]">
+              Stop Tracking
             </button>
           </div>
         </div>
-
-        <!-- Sleek Primary Emerald Load Button -->
-        <div class="col-span-5 sm:col-span-4">
-          <button id="loadMatchesBtn" type="button"
-            class="btn-liquid w-full min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#00d25b] hover:bg-[#00e363] disabled:opacity-50 px-2.5 sm:px-4 py-2 text-[11px] sm:text-sm font-extrabold text-black shadow-md shadow-[#00d25b]/15">
-            <svg id="loadMatchesSpinner" class="hidden h-4 w-4 animate-spin text-black shrink-0" viewBox="0 0 24 24" fill="none">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-            </svg>
-            <span id="loadMatchesBtnText" class="truncate">LOAD CRICKET</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-        <select id="tournamentFilterSelect" aria-label="Filter by Tournament or League"
-          class="min-h-[44px] w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3 py-2 text-base text-white focus:border-[#00d25b] focus:outline-none">
-          <option value="__ALL__">All Tournaments / Leagues (0)</option>
-        </select>
-
-        <div class="relative">
-          <input id="teamSearchInput" type="text" placeholder="Search team, player, or league..."
-            class="min-h-[44px] w-full rounded-xl border border-[#2a3038] bg-[#0f1015] pl-10 pr-10 py-2 text-base text-white placeholder-slate-500 focus:border-[#00d25b] focus:outline-none" />
-          <svg class="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-slate-500" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
-          </svg>
-          <button id="clearSearchBtn" type="button" aria-label="Clear search"
-            class="hidden absolute right-2 top-1.5 min-h-[36px] px-2 text-slate-400 hover:text-white text-lg">&times;</button>
-        </div>
+        <div id="trackerPanelLiquidBar" class="liquid-tracking-bar"></div>
       </div>
     </section>
 
-    <!-- Status / Error Message Banner -->
-    <div id="matchesMessage" class="hidden rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium"></div>
+    <!-- Double-Bezel Main Studio Workspace -->
+    <div class="studio-bezel-outer">
+      <div class="studio-bezel-inner p-4 sm:p-5 space-y-4">
+        <!-- Studio Control Toolbar: Engine Switcher + Sport Switcher + Load Button -->
+        <section class="space-y-3">
+          <!-- Engine Selector Pill Bar -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <span class="studio-kpi-label shrink-0">DATA ENGINE</span>
+            <div id="engineSwitcher" class="liquid-switcher liquid-switcher-3 flex-1" data-active-index="0" role="tablist" aria-label="Data Engine">
+              <div class="liquid-pill-thumb"></div>
+              <button type="button" data-engine-mode="auto" class="liquid-switcher-btn text-[11px] sm:text-xs font-semibold text-white">
+                AUTO FAILOVER
+              </button>
+              <button type="button" data-engine-mode="sportapi7" class="liquid-switcher-btn text-[11px] sm:text-xs font-semibold text-zinc-400">
+                SPORTAPI7
+              </button>
+              <button type="button" data-engine-mode="the_odds_api" class="liquid-switcher-btn text-[11px] sm:text-xs font-semibold text-zinc-400">
+                THE ODDS API
+              </button>
+            </div>
+          </div>
 
-    <!-- Match Cards Grid -->
-    <section id="matchesGrid" class="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
-      <div class="col-span-full corona-card p-8 text-center">
-        <p class="text-xs sm:text-sm font-semibold text-slate-400">
-          Select <span class="text-[#00d25b]">CRICKET</span> or <span class="text-[#00d25b]">TENNIS</span> and tap <span class="text-white">LOAD</span>.
-        </p>
+          <div class="grid grid-cols-12 gap-2.5 items-center">
+            <!-- Segmented Sport Switcher -->
+            <div class="col-span-7 sm:col-span-8">
+              <div id="sportSwitcher" class="liquid-switcher" data-active-index="0" role="tablist" aria-label="Sport">
+                <div class="liquid-pill-thumb"></div>
+                <button type="button" data-sport="cricket" class="liquid-switcher-btn text-xs sm:text-sm font-semibold text-white">
+                  🏏 CRICKET
+                </button>
+                <button type="button" data-sport="tennis" class="liquid-switcher-btn text-xs sm:text-sm font-semibold text-zinc-400">
+                  🎾 TENNIS
+                </button>
+              </div>
+            </div>
+
+            <!-- Luxury Off-White Primary CTA Pill -->
+            <div class="col-span-5 sm:col-span-4">
+              <button id="loadMatchesBtn" type="button"
+                class="btn-liquid studio-cta-light w-full min-h-[48px] inline-flex items-center justify-center gap-1.5 disabled:opacity-50 px-3 sm:px-5 py-2 text-xs sm:text-sm font-semibold tracking-tight">
+                <svg id="loadMatchesSpinner" class="hidden h-4 w-4 animate-spin text-[#09090b] shrink-0" viewBox="0 0 24 24" fill="none">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                </svg>
+                <span id="loadMatchesBtnText" class="truncate">LOAD CRICKET</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <select id="tournamentFilterSelect" aria-label="Filter by Tournament or League"
+              class="studio-field min-h-[44px] w-full rounded-xl px-3.5 py-2 text-base">
+              <option value="__ALL__">All Tournaments / Leagues (0)</option>
+            </select>
+
+            <div class="relative">
+              <input id="teamSearchInput" type="text" placeholder="Search team, player, or league..."
+                class="studio-field min-h-[44px] w-full rounded-xl pl-10 pr-10 py-2 text-base placeholder-zinc-500" />
+              <svg class="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-zinc-500" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+              </svg>
+              <button id="clearSearchBtn" type="button" aria-label="Clear search"
+                class="hidden absolute right-2 top-1.5 min-h-[36px] px-2 text-zinc-400 hover:text-white text-lg">&times;</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Status / Error Message Banner -->
+        <div id="matchesMessage" class="hidden rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium"></div>
+
+        <!-- Match Cards Grid -->
+        <section id="matchesGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div class="col-span-full corona-well p-8 text-center">
+            <p class="text-xs sm:text-sm font-medium text-zinc-400">
+              Select <span class="text-[#f4f4f6] font-semibold">CRICKET</span> or <span class="text-[#f4f4f6] font-semibold">TENNIS</span> and tap <span class="text-[#818cf8] font-semibold">LOAD</span>.
+            </p>
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
 
     <!-- Telemetry Log -->
-    <section class="corona-card p-3.5 sm:p-4">
+    <section class="corona-card p-4">
       <div class="flex items-center justify-between mb-2">
-        <h2 class="text-[11px] font-bold uppercase tracking-widest text-slate-400">HUD Telemetry Log</h2>
-        <button id="clearLogBtn" type="button" class="min-h-[32px] px-2 text-xs font-semibold text-slate-500 hover:text-white">
+        <h2 class="studio-kpi-label">HUD Telemetry Log</h2>
+        <button id="clearLogBtn" type="button" class="min-h-[30px] px-2.5 rounded-full text-xs font-medium text-zinc-500 hover:text-white hover:bg-white/[0.05] transition-colors">
           Clear
         </button>
       </div>
-      <div id="activityLog" class="max-h-36 overflow-y-auto space-y-1 tabular-nums text-[11px] text-slate-400">
-        <div class="text-slate-500">S.H.A.K.U.N.I. HUD online.</div>
+      <div id="activityLog" class="max-h-36 overflow-y-auto space-y-1 tabular-nums text-[11px] text-zinc-400">
+        <div class="text-zinc-500">S.H.A.K.U.N.I. HUD online.</div>
       </div>
     </section>
   </div>
@@ -710,106 +1087,108 @@
   <!-- =========================================================
        3. DISCREET HEADER SETTINGS MODAL (⚙️ Keys)
        ========================================================= -->
-  <div id="keysModalBackdrop" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-3 py-4">
-    <div class="corona-card w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-[#2c2e33] pb-3">
-        <div>
-          <h2 class="text-base font-extrabold text-white">HUD Keys &amp; Voice Diagnostics</h2>
-          <span id="notifPermissionBadge" class="inline-block mt-1 rounded-md border border-[#2a3038] bg-[#0f1015] px-2 py-0.5 text-[11px] font-semibold text-slate-300">
-            Notifications: Checking...
-          </span>
-        </div>
-        <button id="closeKeysModalBtn" type="button" aria-label="Close Settings Modal"
-          class="min-h-[44px] min-w-[44px] rounded-xl border border-[#2a3038] bg-[#0f1015] text-slate-300 hover:text-white text-lg font-bold">
-          &times;
-        </button>
-      </div>
-
-      <div class="space-y-3">
-        <div>
-          <label for="modalRapidApiKey" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">RapidAPI Key (SportAPI7)</label>
-          <div class="relative">
-            <input id="modalRapidApiKey" type="password" autocomplete="off"
-              class="w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3 py-2.5 pr-16 text-base text-white focus:border-[#00d25b] focus:outline-none" />
-            <button type="button" data-toggle-secret="modalRapidApiKey"
-              class="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-slate-400 hover:text-white min-h-[44px]">Show</button>
-          </div>
-        </div>
-
-        <div>
-          <label for="modalGeminiKey" class="block text-xs font-semibold uppercase tracking-wider text-[#8f5fe8] mb-1">Gemini API Key (AI Studio)</label>
-          <div class="relative">
-            <input id="modalGeminiKey" type="password" autocomplete="off" placeholder="AIza... or AQ..."
-              class="w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3 py-2.5 pr-16 text-base text-white placeholder-slate-500 focus:border-[#8f5fe8] focus:outline-none" />
-            <button type="button" data-toggle-secret="modalGeminiKey"
-              class="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-slate-400 hover:text-white min-h-[44px]">Show</button>
-          </div>
-          <p id="geminiKeyFormatWarning" class="hidden mt-1.5 inline-flex items-center gap-1 rounded-md border border-[#ffab00]/45 bg-[#ffab00]/10 px-2 py-1 text-[11px] font-semibold text-[#ffab00]">
-            ⚠️ Google AI Studio keys normally start with <code class="font-mono font-bold text-white">AIza</code> or <code class="font-mono font-bold text-white">AQ.</code>
-          </p>
-          <div class="mt-2 flex flex-wrap items-center gap-2">
-            <button id="testGeminiKeyBtn" type="button"
-              class="btn-liquid min-h-[36px] rounded-lg border border-[#8f5fe8]/55 bg-[#8f5fe8]/15 hover:bg-[#8f5fe8]/25 px-3 py-1.5 text-xs font-extrabold text-[#d4c2ff] transition">
-              Test Gemini Key
-            </button>
-            <span class="text-[11px] text-slate-400">Verifies active key on <code class="font-mono text-slate-300">gemini-3.5-flash-lite</code></span>
-          </div>
-          <p id="geminiKeyTestResult" class="hidden mt-1.5 text-xs font-semibold leading-snug break-words"></p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+  <div id="keysModalBackdrop" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md px-3 py-4">
+    <div class="studio-bezel-outer w-full max-w-lg max-h-[92vh]">
+      <div class="studio-bezel-inner max-h-[88vh] overflow-y-auto p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-white/[0.06] pb-3.5">
           <div>
-            <label for="modalTgToken" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Telegram Bot Token</label>
+            <h2 class="text-base font-semibold text-[#f4f4f6]">HUD Keys &amp; Voice Diagnostics</h2>
+            <span id="notifPermissionBadge" class="inline-block mt-1.5 rounded-full border border-white/[0.08] bg-[#16161b] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
+              Notifications: Checking...
+            </span>
+          </div>
+          <button id="closeKeysModalBtn" type="button" aria-label="Close Settings Modal"
+            class="studio-pill-btn min-h-[38px] min-w-[38px] text-zinc-300 hover:text-white text-lg font-medium">
+            &times;
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label for="modalRapidApiKey" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-400 mb-1">RapidAPI Key (SportAPI7)</label>
             <div class="relative">
-              <input id="modalTgToken" type="password" autocomplete="off"
-                class="w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3 py-2.5 pr-16 text-base text-white focus:border-[#0090e7] focus:outline-none" />
-              <button type="button" data-toggle-secret="modalTgToken"
-                class="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-slate-400 hover:text-white min-h-[44px]">Show</button>
+              <input id="modalRapidApiKey" type="password" autocomplete="off"
+                class="studio-field w-full rounded-xl px-3 py-2.5 pr-16 text-base" />
+              <button type="button" data-toggle-secret="modalRapidApiKey"
+                class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-zinc-400 hover:text-white min-h-[44px]">Show</button>
             </div>
           </div>
 
           <div>
-            <label for="modalTgChatId" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Telegram Chat ID</label>
-            <input id="modalTgChatId" type="text" autocomplete="off"
-              class="w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3 py-2.5 text-base text-white focus:border-[#0090e7] focus:outline-none" />
+            <label for="modalGeminiKey" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a5b4fc] mb-1">Gemini API Key (AI Studio)</label>
+            <div class="relative">
+              <input id="modalGeminiKey" type="password" autocomplete="off" placeholder="AIza... or AQ..."
+                class="studio-field w-full rounded-xl px-3 py-2.5 pr-16 text-base placeholder-zinc-600" />
+              <button type="button" data-toggle-secret="modalGeminiKey"
+                class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-zinc-400 hover:text-white min-h-[44px]">Show</button>
+            </div>
+            <p id="geminiKeyFormatWarning" class="hidden mt-1.5 inline-flex items-center gap-1 rounded-lg border border-[#e5a95c]/35 bg-[#e5a95c]/10 px-2.5 py-1 text-[11px] font-medium text-[#e5a95c]">
+              ⚠️ Google AI Studio keys normally start with <code class="font-mono font-bold text-white">AIza</code> or <code class="font-mono font-bold text-white">AQ.</code>
+            </p>
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+              <button id="testGeminiKeyBtn" type="button"
+                class="btn-liquid min-h-[34px] rounded-full border border-[#818cf8]/30 bg-[#6366f1]/15 hover:bg-[#6366f1]/25 px-3.5 py-1 text-xs font-semibold text-[#c7d2fe] transition">
+                Test Gemini Key
+              </button>
+              <span class="text-[11px] text-zinc-400">Verifies active key on <code class="font-mono text-zinc-300">gemini-3.5-flash-lite</code></span>
+            </div>
+            <p id="geminiKeyTestResult" class="hidden mt-1.5 text-xs font-medium leading-snug break-words"></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="modalTgToken" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-400 mb-1">Telegram Bot Token</label>
+              <div class="relative">
+                <input id="modalTgToken" type="password" autocomplete="off"
+                  class="studio-field w-full rounded-xl px-3 py-2.5 pr-16 text-base" />
+                <button type="button" data-toggle-secret="modalTgToken"
+                  class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-zinc-400 hover:text-white min-h-[44px]">Show</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="modalTgChatId" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-400 mb-1">Telegram Chat ID</label>
+              <input id="modalTgChatId" type="text" autocomplete="off"
+                class="studio-field w-full rounded-xl px-3 py-2.5 text-base" />
+            </div>
+          </div>
+
+          <div>
+            <label for="modalVoicePersonaSelect" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#e5a95c] mb-1">British Voice Persona (Fallback TTS)</label>
+            <select id="modalVoicePersonaSelect"
+              class="studio-field min-h-[44px] w-full rounded-xl px-3 py-2 text-base">
+              <option value="en-GB-RyanNeural">Ryan — Crisp British Neural (J.A.R.V.I.S. Style)</option>
+              <option value="en-GB-ThomasNeural">Thomas — Calm British Butler</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="modalTheOddsKey" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-400 mb-1">THE ODDS API KEY (BACKUP)</label>
+            <div class="relative">
+              <input id="modalTheOddsKey" type="password" autocomplete="off" placeholder="Enter The Odds API Key..."
+                class="studio-field w-full rounded-xl px-3 py-2.5 pr-16 text-base placeholder-zinc-600" />
+              <button type="button" data-toggle-secret="modalTheOddsKey"
+                class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-zinc-400 hover:text-white min-h-[44px]">Show</button>
+            </div>
           </div>
         </div>
 
-        <div>
-          <label for="modalVoicePersonaSelect" class="block text-xs font-semibold uppercase tracking-wider text-[#0090e7] mb-1">British Voice Persona (Free Neural TTS)</label>
-          <select id="modalVoicePersonaSelect"
-            class="min-h-[44px] w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3 py-2 text-base text-white focus:border-[#0090e7] focus:outline-none">
-            <option value="en-GB-RyanNeural">Ryan — Crisp British Neural (J.A.R.V.I.S. Style)</option>
-            <option value="en-GB-ThomasNeural">Thomas — Calm British Butler</option>
-          </select>
+        <p id="modalFeedback" class="hidden text-xs font-medium"></p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
+          <button id="testVoiceBtn" type="button"
+            class="btn-liquid min-h-[42px] rounded-full border border-[#818cf8]/30 bg-[#6366f1]/15 hover:bg-[#6366f1]/25 px-3 py-2 text-xs font-semibold text-[#c7d2fe]">
+            Test Voice
+          </button>
+          <button id="testAlertBtn" type="button"
+            class="btn-liquid min-h-[42px] rounded-full border border-[#e5a95c]/35 bg-[#e5a95c]/12 hover:bg-[#e5a95c]/20 px-3 py-2 text-xs font-semibold text-[#e5a95c]">
+            Telegram Test
+          </button>
+          <button id="saveModalKeysBtn" type="button"
+            class="btn-liquid studio-cta-light min-h-[42px] px-3 py-2 text-xs font-semibold">
+            Save Keys
+          </button>
         </div>
-
-        <div>
-          <label for="modalTheOddsKey" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">THE ODDS API KEY (BACKUP)</label>
-          <div class="relative">
-            <input id="modalTheOddsKey" type="password" autocomplete="off" placeholder="Enter The Odds API Key..."
-              class="w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3 py-2.5 pr-16 text-base text-white placeholder-slate-500 focus:border-[#0090e7] focus:outline-none" />
-            <button type="button" data-toggle-secret="modalTheOddsKey"
-              class="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-slate-400 hover:text-white min-h-[44px]">Show</button>
-          </div>
-        </div>
-      </div>
-
-      <p id="modalFeedback" class="hidden text-xs font-medium"></p>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
-        <button id="testVoiceBtn" type="button"
-          class="btn-liquid min-h-[44px] rounded-xl border border-[#0090e7]/50 bg-[#0090e7]/15 hover:bg-[#0090e7]/25 px-3 py-2 text-xs font-extrabold text-[#7cc8ff]">
-          Test Voice
-        </button>
-        <button id="testAlertBtn" type="button"
-          class="btn-liquid min-h-[44px] rounded-xl border border-[#ffab00]/50 bg-[#ffab00]/15 hover:bg-[#ffab00]/25 px-3 py-2 text-xs font-extrabold text-[#ffab00]">
-          Telegram Test
-        </button>
-        <button id="saveModalKeysBtn" type="button"
-          class="btn-liquid min-h-[44px] rounded-xl bg-[#00d25b] hover:bg-[#00e363] px-3 py-2 text-xs font-extrabold text-black">
-          Save Keys
-        </button>
       </div>
     </div>
   </div>
@@ -817,22 +1196,22 @@
   <!-- =========================================================
        4. S.H.A.K.U.N.I. VOICE + GEMINI Q&A BOTTOM-SHEET DRAWER
        ========================================================= -->
-  <div id="geminiDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end justify-center">
+  <div id="geminiDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
     <section id="geminiDrawerPanel" role="dialog" aria-modal="true" aria-label="S.H.A.K.U.N.I. Odds Advisor"
-      class="drawer-panel corona-card w-full max-w-2xl max-h-[85vh] flex flex-col rounded-b-none rounded-t-2xl border-b-0 shadow-2xl overflow-hidden">
+      class="drawer-panel w-full max-w-2xl max-h-[85vh] flex flex-col rounded-t-[24px] border border-white/[0.08] border-b-0 bg-[#111115] shadow-2xl overflow-hidden">
 
       <!-- Drawer Header -->
-      <div class="px-4 pt-2.5 pb-3 border-b border-[#2c2e33] bg-[#191c24] shrink-0">
-        <div class="mx-auto mb-2.5 h-1 w-10 rounded-full bg-slate-600"></div>
+      <div class="px-4 pt-2.5 pb-3 border-b border-white/[0.06] bg-[#141419] shrink-0">
+        <div class="mx-auto mb-2.5 h-1 w-10 rounded-full bg-zinc-700"></div>
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span class="text-sm font-extrabold text-white">✨ S.H.A.K.U.N.I. Advisor</span>
-              <span id="geminiModelBadge" class="tabular-nums rounded bg-[#8f5fe8]/20 border border-[#8f5fe8]/40 px-1.5 py-0.5 text-[10px] font-bold text-[#d4c2ff]">
+              <span class="text-sm font-semibold text-white">✨ S.H.A.K.U.N.I. Advisor</span>
+              <span id="geminiModelBadge" class="tabular-nums rounded-full bg-[#6366f1]/15 border border-[#818cf8]/30 px-2 py-0.5 text-[10px] font-semibold text-[#c7d2fe]">
                 gemini-3.5-flash-lite • v3.5-lite
               </span>
             </div>
-            <p id="geminiContextBanner" class="mt-0.5 text-xs text-slate-400 truncate">
+            <p id="geminiContextBanner" class="mt-0.5 text-xs text-zinc-400 truncate">
               General Tactical Q&amp;A
             </p>
           </div>
@@ -840,18 +1219,18 @@
           <div class="flex items-center gap-1.5 shrink-0">
             <button id="drawerMicBtn" type="button" aria-label="Talk to S.H.A.K.U.N.I." title="Talk to S.H.A.K.U.N.I."
               class="hud-icon-btn hud-icon-off">
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
                 <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
                 <line x1="12" x2="12" y1="19" y2="22" />
               </svg>
             </button>
             <button id="clearGeminiChatBtn" type="button"
-              class="min-h-[44px] rounded-xl border border-[#2a3038] bg-[#0f1015] px-3 text-xs font-semibold text-slate-300 hover:text-white">
+              class="studio-pill-btn min-h-[36px] px-3 text-xs font-medium text-zinc-300">
               Clear
             </button>
             <button id="closeGeminiDrawerBtn" type="button" aria-label="Close Advisor Drawer"
-              class="min-h-[44px] min-w-[44px] rounded-xl border border-[#2a3038] bg-[#0f1015] text-slate-300 hover:text-white text-lg font-bold">
+              class="studio-pill-btn min-h-[36px] min-w-[36px] text-zinc-300 text-lg font-medium">
               &times;
             </button>
           </div>
@@ -860,46 +1239,46 @@
         <!-- Attached Match Context Strip -->
         <div id="geminiContextStrip" class="hidden mt-2.5 corona-well px-3 py-2 text-[11px] space-y-0.5">
           <div class="flex items-center justify-between gap-2">
-            <span id="geminiCtxMatch" class="font-bold text-white truncate"></span>
-            <span id="geminiCtxStatus" class="shrink-0 font-bold text-[#00d25b]"></span>
+            <span id="geminiCtxMatch" class="font-semibold text-white truncate"></span>
+            <span id="geminiCtxStatus" class="shrink-0 font-semibold text-[#4ade80]"></span>
           </div>
-          <div id="geminiCtxOdds" class="tabular-nums text-slate-400 break-words"></div>
+          <div id="geminiCtxOdds" class="tabular-nums text-zinc-400 break-words"></div>
         </div>
       </div>
 
       <!-- Scrollable Chat History -->
-      <div id="geminiChatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#0f1015]/80">
-        <div class="text-xs text-slate-500 text-center py-6">
-          Tap <strong class="text-[#d4c2ff]">✨ Ask Gemini</strong> on any card or the mic icon to speak directly with S.H.A.K.U.N.I.
+      <div id="geminiChatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#09090b]/70">
+        <div class="text-xs text-zinc-500 text-center py-6">
+          Tap <strong class="text-[#c7d2fe]">✨ Ask Gemini</strong> on any card or the mic icon to speak directly with S.H.A.K.U.N.I.
         </div>
       </div>
 
       <!-- Sticky Bottom Chips & Input -->
-      <div class="p-3 border-t border-[#2c2e33] bg-[#191c24] space-y-2.5 shrink-0">
+      <div class="p-3 border-t border-white/[0.06] bg-[#141419] space-y-2.5 shrink-0">
         <div class="flex flex-wrap gap-1.5">
           <button type="button" data-gemini-chip="Right time to enter?"
-            class="min-h-[36px] rounded-full border border-[#8f5fe8]/45 bg-[#8f5fe8]/15 hover:bg-[#8f5fe8]/25 px-3 py-1 text-xs font-semibold text-[#e2d6ff]">
+            class="min-h-[34px] rounded-full border border-[#818cf8]/25 bg-[#6366f1]/12 hover:bg-[#6366f1]/22 px-3 py-1 text-xs font-medium text-[#c7d2fe] transition-colors">
             Right time to enter?
           </button>
           <button type="button" data-gemini-chip="Implied probability?"
-            class="min-h-[36px] rounded-full border border-[#8f5fe8]/45 bg-[#8f5fe8]/15 hover:bg-[#8f5fe8]/25 px-3 py-1 text-xs font-semibold text-[#e2d6ff]">
+            class="min-h-[34px] rounded-full border border-[#818cf8]/25 bg-[#6366f1]/12 hover:bg-[#6366f1]/22 px-3 py-1 text-xs font-medium text-[#c7d2fe] transition-colors">
             Implied probability?
           </button>
           <button type="button" data-gemini-chip="Wait for drift?"
-            class="min-h-[36px] rounded-full border border-[#8f5fe8]/45 bg-[#8f5fe8]/15 hover:bg-[#8f5fe8]/25 px-3 py-1 text-xs font-semibold text-[#e2d6ff]">
+            class="min-h-[34px] rounded-full border border-[#818cf8]/25 bg-[#6366f1]/12 hover:bg-[#6366f1]/22 px-3 py-1 text-xs font-medium text-[#c7d2fe] transition-colors">
             Wait for drift?
           </button>
           <button type="button" data-gemini-chip="Key swing factors?"
-            class="min-h-[36px] rounded-full border border-[#8f5fe8]/45 bg-[#8f5fe8]/15 hover:bg-[#8f5fe8]/25 px-3 py-1 text-xs font-semibold text-[#e2d6ff]">
+            class="min-h-[34px] rounded-full border border-[#818cf8]/25 bg-[#6366f1]/12 hover:bg-[#6366f1]/22 px-3 py-1 text-xs font-medium text-[#c7d2fe] transition-colors">
             Key swing factors?
           </button>
         </div>
 
         <form id="geminiChatForm" class="flex items-center gap-2">
           <input id="geminiChatInput" type="text" placeholder="Ask S.H.A.K.U.N.I. about odds or timing..."
-            class="min-h-[44px] flex-1 min-w-0 rounded-xl border border-[#2a3038] bg-[#0f1015] px-3.5 py-2 text-base text-white placeholder-slate-500 focus:border-[#8f5fe8] focus:outline-none" />
+            class="studio-field min-h-[42px] flex-1 min-w-0 rounded-full px-4 py-2 text-base placeholder-zinc-500" />
           <button id="geminiSendBtn" type="submit"
-            class="btn-liquid min-h-[44px] shrink-0 rounded-xl bg-[#8f5fe8] hover:bg-[#9f74f0] disabled:opacity-50 px-4 py-2 text-xs font-extrabold text-white">
+            class="btn-liquid studio-cta-indigo min-h-[42px] shrink-0 disabled:opacity-50 px-5 py-2 text-xs font-semibold">
             Send
           </button>
         </form>
@@ -908,58 +1287,85 @@
   </div>
 
   <!-- =========================================================
-       5. DEDICATED LIVE S.H.A.K.U.N.I. VOICE ASSISTANT WINDOW
+       5. BOXLESS FLOATING S.H.A.K.U.N.I. VOICE HUD OVERLAY
        ========================================================= -->
-  <div id="liveCallOverlay" role="dialog" aria-modal="true" aria-label="Live S.H.A.K.U.N.I. Voice Window"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md px-3 py-4">
-    <section class="w-full max-w-md rounded-2xl border border-[#2c2e33] bg-[#191c24]/90 backdrop-blur-xl p-5 sm:p-6 shadow-2xl space-y-5">
-      <!-- Top Bar with Top-Right X Close Button -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="h-2 w-2 rounded-full bg-[#0090e7] animate-pulse"></span>
-          <span class="tabular-nums text-xs font-extrabold uppercase tracking-widest text-slate-300">
-            LIVE S.H.A.K.U.N.I. VOICE
-          </span>
-        </div>
-        <button id="endLiveCallBtn" type="button" aria-label="Close Live Voice Window" title="Close Live Voice Window"
-          class="hud-icon-btn w-[44px] h-[44px] rounded-xl border border-[#fc424a]/60 bg-[#fc424a]/15 hover:bg-[#fc424a]/30 text-white text-lg font-extrabold">
-          ✕
-        </button>
-      </div>
+  <div id="liveCallOverlay" role="dialog" aria-modal="true" aria-label="S.H.A.K.U.N.I. Voice HUD"
+    class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center px-5 py-8"
+    style="background: rgba(6, 8, 12, 0.55); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);">
 
-      <!-- Center Pulsing Arc Reactor SVG & State Pill -->
-      <div class="flex flex-col items-center justify-center py-2 space-y-3">
-        <svg id="liveCallReactorSvg" data-hud-mode="listening" class="arc-reactor h-24 w-24" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="32" r="29" fill="none" stroke="#2c2e33" stroke-width="1.5" />
-          <circle class="arc-reactor-ring" cx="32" cy="32" r="23" fill="none" stroke="var(--reactor-color)" stroke-width="3" stroke-dasharray="16 7 6 7" />
-          <circle cx="32" cy="32" r="15" fill="none" stroke="var(--reactor-secondary)" stroke-opacity="0.65" stroke-width="1.5" />
-          <circle class="arc-reactor-core" cx="32" cy="32" r="8.5" fill="var(--reactor-color)" />
+    <!-- Subtle Top-Right Floating Close (X) Button -->
+    <button id="endLiveCallBtn" type="button" aria-label="Close Voice HUD" title="Close"
+      class="fixed top-5 right-5 sm:top-7 sm:right-7 z-10 w-10 h-10 rounded-full flex items-center justify-center border border-white/[0.10] bg-white/[0.04] hover:bg-white/[0.10] text-zinc-300 hover:text-white text-base font-medium transition-colors">
+      ✕
+    </button>
+
+    <div class="w-full max-w-[660px] flex flex-col items-center justify-center">
+      <!-- Floating 320x320 Holographic Reactor Core -->
+      <div id="liveCallHoloShell" data-hud-mode="listening" class="holo-core-shell w-[320px] h-[320px] max-w-[84vw] max-h-[84vw] mx-auto select-none">
+        <svg id="liveCallReactorSvg" data-hud-mode="listening" class="arc-reactor holo-svg-layer" viewBox="0 0 320 320" aria-hidden="true">
+          <defs>
+            <pattern id="holoDotGrid" width="8" height="8" patternUnits="userSpaceOnUse">
+              <circle cx="4" cy="4" r="0.75" fill="#818cf8" fill-opacity="0.18" />
+            </pattern>
+            <clipPath id="holoGridClip">
+              <circle cx="160" cy="160" r="134" />
+            </clipPath>
+          </defs>
+
+          <!-- Subtle Dotted Holographic Telemetry Texture -->
+          <circle cx="160" cy="160" r="134" fill="url(#holoDotGrid)" clip-path="url(#holoGridClip)" opacity="0.6" />
+
+          <!-- Static Outer Precision Perimeter -->
+          <circle cx="160" cy="160" r="153" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+          <circle cx="160" cy="160" r="145" fill="none" stroke="rgba(129, 140, 248, 0.16)" stroke-width="1" stroke-dasharray="2 5" />
+
+          <!-- Outer Segmented Degree-Tick Ring (360deg over 28s Clockwise) -->
+          <g class="holo-ring-cw">
+            <circle cx="160" cy="160" r="148" fill="none" stroke="#818cf8" stroke-opacity="0.34" stroke-width="1.5" stroke-dasharray="36 12 10 12 52 14" />
+            <circle cx="160" cy="160" r="141" fill="none" stroke="#e5a95c" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="16 58 8 48" />
+            <!-- Major Calibration Markers -->
+            <line x1="160" y1="4" x2="160" y2="14" stroke="#e5a95c" stroke-width="2" stroke-linecap="round" />
+            <line x1="160" y1="306" x2="160" y2="316" stroke="#e5a95c" stroke-width="2" stroke-linecap="round" />
+            <line x1="4" y1="160" x2="14" y2="160" stroke="#e5a95c" stroke-width="2" stroke-linecap="round" />
+            <line x1="306" y1="160" x2="316" y2="160" stroke="#e5a95c" stroke-width="2" stroke-linecap="round" />
+            <!-- Diagonal Degree Ticks -->
+            <line x1="269" y1="51" x2="261" y2="59" stroke="#818cf8" stroke-opacity="0.75" stroke-width="1.4" />
+            <line x1="51" y1="269" x2="59" y2="261" stroke="#818cf8" stroke-opacity="0.75" stroke-width="1.4" />
+            <line x1="51" y1="51" x2="59" y2="59" stroke="#818cf8" stroke-opacity="0.75" stroke-width="1.4" />
+            <line x1="269" y1="269" x2="261" y2="261" stroke="#818cf8" stroke-opacity="0.75" stroke-width="1.4" />
+            <!-- Subtle Degree Arc Brackets -->
+            <path d="M 160 16 A 144 144 0 0 1 262 58" fill="none" stroke="#f4f4f6" stroke-opacity="0.28" stroke-width="1.2" />
+            <path d="M 160 304 A 144 144 0 0 1 58 262" fill="none" stroke="#f4f4f6" stroke-opacity="0.28" stroke-width="1.2" />
+          </g>
+
+          <!-- Counter-Rotating Dashed Inner Mechanical Arc (#38bdf8 / #6366f1) -->
+          <g class="holo-ring-ccw">
+            <circle cx="160" cy="160" r="124" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="20 8 5 8 30 10" />
+            <circle cx="160" cy="160" r="116" fill="none" stroke="#6366f1" stroke-opacity="0.55" stroke-width="2.2" stroke-dasharray="3 6" />
+            <circle cx="160" cy="160" r="74" fill="none" stroke="#818cf8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="12 8 3 8" />
+            <!-- Mechanical Notches -->
+            <polygon points="160,33 156,41 164,41" fill="#38bdf8" fill-opacity="0.7" />
+            <polygon points="160,287 156,279 164,279" fill="#6366f1" fill-opacity="0.7" />
+            <circle cx="38" cy="160" r="2.2" fill="#e5a95c" fill-opacity="0.8" />
+            <circle cx="282" cy="160" r="2.2" fill="#e5a95c" fill-opacity="0.8" />
+          </g>
         </svg>
 
-        <span id="liveCallStatusPill"
-          class="inline-flex items-center gap-1.5 rounded-full border border-[#fc424a]/50 bg-[#fc424a]/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#fc424a]">
-          <span class="h-2 w-2 rounded-full bg-[#fc424a] animate-ping"></span>
-          LISTENING...
-        </span>
+        <!-- 64-Bar Radial Audio-Reactive Spectrum Canvas (HiDPI 640x640) -->
+        <canvas id="liveCallHoloCanvas" width="640" height="640" class="holo-canvas-layer" aria-hidden="true"></canvas>
+
+        <!-- Clean Central Glass Core (S.H.A.K.U.N.I. only) -->
+        <div id="holoCoreGlass" class="holo-glass-core">
+          <span class="holo-core-label">S.H.A.K.U.N.I.</span>
+        </div>
       </div>
 
-      <!-- Live Real-Time Caption Box (User Speech + Shakuni Reply) -->
-      <div class="corona-well p-3.5 space-y-2.5 min-h-[112px]">
-        <div>
-          <div class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-0.5">YOU</div>
-          <p id="liveCallUserCaption" class="text-xs sm:text-sm font-semibold text-white leading-snug break-words">
-            Listening for your command, Boss...
-          </p>
-        </div>
-        <div class="border-t border-[#2a3038]"></div>
-        <div>
-          <div class="text-[10px] font-bold uppercase tracking-widest text-[#0090e7] mb-0.5">S.H.A.K.U.N.I.</div>
-          <p id="liveCallShakuniCaption" class="text-xs sm:text-sm font-medium text-slate-300 leading-snug break-words">
-            Standing by, Sir.
-          </p>
-        </div>
+      <!-- Centered Floating Mid-Air Text Stage (Zero Box/Border/Background) -->
+      <div id="liveCallCaptionStage" class="mt-6 w-full max-w-[660px] min-h-[116px] text-center relative flex items-start justify-center px-2">
+        <p id="liveCallUserCaption" class="holo-question-text break-words"></p>
+        <p id="liveCallShakuniCaption" class="holo-response-text break-words"></p>
       </div>
-    </section>
+    </div>
   </div>
 
   <script>
@@ -989,6 +1395,8 @@
       const ODDS_API_BASE = 'https://api.the-odds-api.com/v4';
       const EDGE_TTS_CDN_URL = 'https://cdn.jsdelivr.net/npm/edge-tts-universal/dist/browser.js';
       const EDGE_TTS_TIMEOUT_MS = 6500;
+      const XTTS_SERVER_URL = 'http://localhost:8000/tts';
+      const XTTS_TIMEOUT_MS = 15000;
       const TTS_SAFETY_FALLBACK_MS = 45000;
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       const DEFAULT_VOICE_PERSONA = 'en-GB-RyanNeural';
@@ -1048,6 +1456,7 @@
           recognition: null,
           restartTimer: null,
           ttsSafetyTimer: null,
+          ttsAbortController: null,
           currentAudio: null,
           currentAudioUrl: null,
           edgeTtsModule: null,
@@ -1089,6 +1498,8 @@
         gateErrorMsg: document.getElementById('gateErrorMsg'),
 
         hudShell: document.getElementById('hudShell'),
+        navHoloShell: document.getElementById('navHoloShell'),
+        navHoloCanvas: document.getElementById('navHoloCanvas'),
         arcReactorSvg: document.getElementById('arcReactorSvg'),
         hudModeDot: document.getElementById('hudModeDot'),
         openKeysModalBtn: document.getElementById('openKeysModalBtn'),
@@ -1159,8 +1570,11 @@
         saveModalKeysBtn: document.getElementById('saveModalKeysBtn'),
 
         liveCallOverlay: document.getElementById('liveCallOverlay'),
+        liveCallHoloShell: document.getElementById('liveCallHoloShell'),
+        liveCallHoloCanvas: document.getElementById('liveCallHoloCanvas'),
         liveCallReactorSvg: document.getElementById('liveCallReactorSvg'),
-        liveCallStatusPill: document.getElementById('liveCallStatusPill'),
+        holoCoreGlass: document.getElementById('holoCoreGlass'),
+        liveCallCaptionStage: document.getElementById('liveCallCaptionStage'),
         liveCallUserCaption: document.getElementById('liveCallUserCaption'),
         liveCallShakuniCaption: document.getElementById('liveCallShakuniCaption'),
         endLiveCallBtn: document.getElementById('endLiveCallBtn'),
@@ -1250,10 +1664,10 @@
       function addLog(message, level = 'info') {
         const time = new Date().toLocaleTimeString();
         const colorMap = {
-          info: 'text-slate-400',
-          success: 'text-[#00d25b]',
-          warn: 'text-[#ffab00]',
-          error: 'text-[#fc424a]',
+          info: 'text-zinc-400',
+          success: 'text-[#4ade80]',
+          warn: 'text-[#e5a95c]',
+          error: 'text-[#f87171]',
         };
         const entry = document.createElement('div');
         entry.className = colorMap[level] || 'text-slate-400';
@@ -1269,12 +1683,12 @@
 
       function showMatchesMessage(text, variant = 'info') {
         const styles = {
-          info: 'border-[#2c2e33] bg-[#191c24] text-slate-300',
-          warn: 'border-[#ffab00]/45 bg-[#ffab00]/10 text-[#ffab00]',
-          error: 'border-[#fc424a]/45 bg-[#fc424a]/10 text-[#fc424a]',
+          info: 'border-white/[0.08] bg-[#16161b] text-zinc-300',
+          warn: 'border-[#e5a95c]/35 bg-[#e5a95c]/10 text-[#e5a95c]',
+          error: 'border-[#f87171]/35 bg-[#f87171]/10 text-[#fca5a5]',
         };
         el.matchesMessage.textContent = text;
-        el.matchesMessage.className = `rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium ${styles[variant] || styles.info}`;
+        el.matchesMessage.className = `rounded-2xl border px-4 py-3 text-xs sm:text-sm font-medium ${styles[variant] || styles.info}`;
         el.matchesMessage.classList.remove('hidden');
       }
 
@@ -1295,20 +1709,26 @@
       function setHudState(mode, customTickerText = null) {
         state.hudMode = mode;
         el.arcReactorSvg.setAttribute('data-hud-mode', mode);
+        if (el.navHoloShell) {
+          el.navHoloShell.setAttribute('data-hud-mode', mode);
+        }
+        if (typeof syncHoloCoreState === 'function') {
+          syncHoloCoreState(mode);
+        }
 
         const modeMap = {
-          standby: { dot: 'bg-[#0090e7]', textCls: 'text-[#0090e7]' },
-          scanning: { dot: 'bg-[#00d25b] animate-pulse', textCls: 'text-[#00d25b]' },
-          listening: { dot: 'bg-[#fc424a] animate-ping', textCls: 'text-[#fc424a]' },
-          analyzing: { dot: 'bg-[#8f5fe8] animate-pulse', textCls: 'text-[#d4c2ff]' },
-          speaking: { dot: 'bg-[#8f5fe8] animate-pulse', textCls: 'text-[#d4c2ff]' },
-          target_hit: { dot: 'bg-[#fc424a] animate-ping', textCls: 'text-[#fc424a]' },
+          standby: { dot: 'bg-[#818cf8]', textCls: 'text-zinc-300' },
+          scanning: { dot: 'bg-[#4ade80] animate-pulse', textCls: 'text-[#4ade80]' },
+          listening: { dot: 'bg-[#f87171] animate-ping', textCls: 'text-[#fca5a5]' },
+          analyzing: { dot: 'bg-[#6366f1] animate-pulse', textCls: 'text-[#c7d2fe]' },
+          speaking: { dot: 'bg-[#e5a95c] animate-pulse', textCls: 'text-[#e5a95c]' },
+          target_hit: { dot: 'bg-[#f87171] animate-ping', textCls: 'text-[#fca5a5]' },
         };
 
         const cfg = modeMap[mode] || modeMap.standby;
-        el.hudModeDot.className = `h-2 w-2 rounded-full ${cfg.dot}`;
+        el.hudModeDot.className = `h-1.5 w-1.5 rounded-full ${cfg.dot}`;
         el.telemetryTickerDot.className = `h-2 w-2 shrink-0 rounded-full ${cfg.dot}`;
-        el.telemetryTicker.className = `tabular-nums text-xs font-bold tracking-wide truncate ${cfg.textCls}`;
+        el.telemetryTicker.className = `tabular-nums text-xs font-medium tracking-wide truncate ${cfg.textCls}`;
 
         if (customTickerText !== null) {
           el.telemetryTicker.textContent = customTickerText;
@@ -1316,7 +1736,7 @@
           if (state.tracking.status === 'TRACKING' && state.tracking.match) {
             const pick = formatWatchedLabel(state.tracking.match, state.tracking.selection).toUpperCase();
             el.telemetryTicker.textContent = `LOCKED ON ${pick} • TARGET ≤ ${state.tracking.targetOdds.toFixed(2)}`;
-            el.telemetryTicker.className = 'tabular-nums text-xs font-bold tracking-wide truncate text-[#00d25b]';
+            el.telemetryTicker.className = 'tabular-nums text-xs font-medium tracking-wide truncate text-[#4ade80]';
           } else {
             el.telemetryTicker.textContent = 'TELEMETRY STANDBY — READY, SIR';
           }
@@ -1437,7 +1857,7 @@
 
       function showModalFeedback(msg, isError = false) {
         el.modalFeedback.textContent = msg;
-        el.modalFeedback.className = `text-xs font-semibold ${isError ? 'text-[#fc424a]' : 'text-[#00d25b]'}`;
+        el.modalFeedback.className = `text-xs font-medium ${isError ? 'text-[#f87171]' : 'text-[#4ade80]'}`;
         el.modalFeedback.classList.remove('hidden');
       }
 
@@ -1448,7 +1868,7 @@
         el.sportSwitcher.setAttribute('data-active-index', isTennis ? '1' : '0');
         el.sportSwitcher.querySelectorAll('[data-sport]').forEach((btn) => {
           const active = btn.getAttribute('data-sport') === state.sport;
-          btn.className = `liquid-switcher-btn text-[11px] sm:text-sm font-extrabold ${active ? 'text-black' : 'text-slate-400 hover:text-white'}`;
+          btn.className = `liquid-switcher-btn text-xs sm:text-sm font-semibold ${active ? 'text-[#f4f4f6]' : 'text-[#71717a] hover:text-zinc-200'}`;
         });
         el.loadMatchesBtnText.textContent = isTennis ? 'LOAD TENNIS' : 'LOAD CRICKET';
 
@@ -1457,13 +1877,17 @@
           el.engineSwitcher.setAttribute('data-active-index', engineIdx);
           const thumb = el.engineSwitcher.querySelector('.liquid-pill-thumb');
           if (thumb) {
-            thumb.className = `liquid-pill-thumb ${state.engineMode === 'the_odds_api' ? 'bg-[#00d25b]' : 'bg-[#0090e7]'}`;
+            thumb.className = `liquid-pill-thumb ${
+              state.engineMode === 'the_odds_api'
+                ? 'border-[#e5a95c]/35'
+                : 'border-white/[0.12]'
+            }`;
           }
           el.engineSwitcher.querySelectorAll('[data-engine-mode]').forEach((btn) => {
             const mode = btn.getAttribute('data-engine-mode');
             const active = mode === state.engineMode;
-            const activeTextCls = state.engineMode === 'the_odds_api' ? 'text-black' : 'text-white';
-            btn.className = `liquid-switcher-btn text-[11px] sm:text-xs font-extrabold ${active ? activeTextCls : 'text-slate-400 hover:text-white'}`;
+            const activeTextCls = state.engineMode === 'the_odds_api' ? 'text-[#e5a95c]' : 'text-[#f4f4f6]';
+            btn.className = `liquid-switcher-btn text-[11px] sm:text-xs font-semibold ${active ? activeTextCls : 'text-[#71717a] hover:text-zinc-200'}`;
           });
         }
       }
@@ -1482,7 +1906,7 @@
 
       function updateKPIs() {
         el.kpiSport.textContent = state.sport.toUpperCase();
-        el.kpiSport.className = `mt-1 text-base sm:text-lg font-extrabold truncate ${state.sport === 'cricket' ? 'text-[#00d25b]' : 'text-[#0090e7]'}`;
+        el.kpiSport.className = `mt-1.5 text-base sm:text-lg font-semibold truncate ${state.sport === 'cricket' ? 'text-[#f4f4f6]' : 'text-[#818cf8]'}`;
 
         const total = state.matches.length;
         const liveCount = state.matches.filter((m) => m.is_live).length;
@@ -1490,12 +1914,12 @@
 
         if (state.activeEngine === 'sportapi7') {
           el.kpiEngine.textContent = 'SPORTAPI7';
-          el.kpiEngine.className = 'mt-1 text-base sm:text-lg font-bold text-[#0090e7] tabular-nums truncate';
+          el.kpiEngine.className = 'mt-1.5 text-base sm:text-lg font-semibold text-[#818cf8] tabular-nums truncate';
           el.kpiEngine.title = 'SportAPI7 (RapidAPI)';
         } else {
           el.kpiEngine.textContent = 'THE ODDS API (BACKUP)';
-          const toneCls = state.isAutoFailoverActive ? 'text-[#ffab00]' : 'text-[#00d25b]';
-          el.kpiEngine.className = `mt-1 text-base sm:text-lg font-bold ${toneCls} tabular-nums truncate`;
+          const toneCls = state.isAutoFailoverActive ? 'text-[#e5a95c]' : 'text-[#f4f4f6]';
+          el.kpiEngine.className = `mt-1.5 text-base sm:text-lg font-semibold ${toneCls} tabular-nums truncate`;
           el.kpiEngine.title = state.creditsRemaining !== null ? `The Odds API credits remaining: ${state.creditsRemaining}` : 'The Odds API';
         }
       }
@@ -1565,6 +1989,279 @@
         return state.audioCtx;
       }
 
+      // ---------- S.H.A.K.U.N.I. MARK II Holographic Web Audio Visualizer ----------
+
+      const HOLO_BAR_COUNT = 64;
+      const holoAudio = {
+        analyser: null,
+        freqData: null,
+        micAnalyser: null,
+        micFreqData: null,
+        micStreamConnected: null,
+        connectedAudioElements: new WeakSet(),
+        smoothedBars: new Float32Array(HOLO_BAR_COUNT),
+        smoothedLevel: 0,
+        phase: 0,
+        lastFrameAt: 0,
+        rafId: null,
+        navMode: 'standby',
+        liveMode: 'listening',
+      };
+
+      function syncHoloCoreState(mode) {
+        holoAudio.navMode = mode || 'standby';
+        if (!state.voice.isLiveCallActive) {
+          holoAudio.liveMode = holoAudio.navMode;
+        }
+        if (el.navHoloShell) {
+          el.navHoloShell.setAttribute('data-hud-mode', holoAudio.navMode);
+        }
+      }
+
+      function connectAudioElementToHoloAnalyser(audioEl) {
+        if (!audioEl || holoAudio.connectedAudioElements.has(audioEl)) return;
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          if (!holoAudio.analyser) {
+            holoAudio.analyser = ctx.createAnalyser();
+            holoAudio.analyser.fftSize = 256;
+            holoAudio.analyser.smoothingTimeConstant = 0.78;
+            holoAudio.freqData = new Uint8Array(holoAudio.analyser.frequencyBinCount);
+            holoAudio.analyser.connect(ctx.destination);
+          }
+          const source = ctx.createMediaElementSource(audioEl);
+          source.connect(holoAudio.analyser);
+          holoAudio.connectedAudioElements.add(audioEl);
+        } catch (_) {
+          // Safe fallback: organic speech envelope drives bars if MediaElementSource fails
+        }
+      }
+
+      function connectMicStreamToHoloAnalyser(stream) {
+        if (!stream || holoAudio.micStreamConnected === stream) return;
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          if (!holoAudio.micAnalyser) {
+            holoAudio.micAnalyser = ctx.createAnalyser();
+            holoAudio.micAnalyser.fftSize = 256;
+            holoAudio.micAnalyser.smoothingTimeConstant = 0.76;
+            holoAudio.micFreqData = new Uint8Array(holoAudio.micAnalyser.frequencyBinCount);
+          }
+          const micSource = ctx.createMediaStreamSource(stream);
+          micSource.connect(holoAudio.micAnalyser);
+          holoAudio.micStreamConnected = stream;
+        } catch (_) {}
+      }
+
+      function getHoloPalette(mode) {
+        if (mode === 'listening') {
+          return { bar: '#e5a95c', tip: '#fde68a', glow: 'rgba(229, 169, 92, 0.45)', ring: 'rgba(229, 169, 92, 0.35)' };
+        }
+        if (mode === 'speaking') {
+          return { bar: '#38bdf8', tip: '#a5b4fc', glow: 'rgba(56, 189, 248, 0.48)', ring: 'rgba(129, 140, 248, 0.42)' };
+        }
+        if (mode === 'thinking' || mode === 'analyzing') {
+          return { bar: '#818cf8', tip: '#38bdf8', glow: 'rgba(99, 102, 241, 0.45)', ring: 'rgba(99, 102, 241, 0.38)' };
+        }
+        if (mode === 'target_hit') {
+          return { bar: '#f87171', tip: '#4ade80', glow: 'rgba(248, 113, 113, 0.48)', ring: 'rgba(248, 113, 113, 0.40)' };
+        }
+        return { bar: '#818cf8', tip: '#e5a95c', glow: 'rgba(99, 102, 241, 0.25)', ring: 'rgba(129, 140, 248, 0.22)' };
+      }
+
+      function computeHoloBars(dt, t) {
+        const speakingNow = Boolean(isAiSpeaking || state.voice.isSpeaking);
+        const listeningNow = Boolean(state.voice.isListening);
+        const processingNow = Boolean(state.voice.isThinking || state.hudMode === 'analyzing' || holoAudio.liveMode === 'thinking');
+
+        let hasLiveAudioFft = false;
+        if (speakingNow && state.voice.currentAudio && !state.voice.currentAudio.paused && holoAudio.analyser && holoAudio.freqData) {
+          holoAudio.analyser.getByteFrequencyData(holoAudio.freqData);
+          let binSum = 0;
+          for (let i = 0; i < holoAudio.freqData.length; i++) binSum += holoAudio.freqData[i];
+          hasLiveAudioFft = binSum > 12;
+        }
+
+        let hasLiveMicFft = false;
+        if (!speakingNow && listeningNow && window.liveMicStream) {
+          connectMicStreamToHoloAnalyser(window.liveMicStream);
+          if (holoAudio.micAnalyser && holoAudio.micFreqData) {
+            holoAudio.micAnalyser.getByteFrequencyData(holoAudio.micFreqData);
+            let micSum = 0;
+            for (let i = 0; i < holoAudio.micFreqData.length; i++) micSum += holoAudio.micFreqData[i];
+            hasLiveMicFft = micSum > 12;
+          }
+        }
+
+        let levelAcc = 0;
+        const binCount = holoAudio.freqData ? holoAudio.freqData.length : 128;
+        for (let i = 0; i < HOLO_BAR_COUNT; i++) {
+          const angle = (i / HOLO_BAR_COUNT) * Math.PI * 2;
+          let target = 0.08 + 0.05 * Math.sin(t * 1.4 + angle * 3);
+
+          if (hasLiveAudioFft) {
+            // Mirror lower-mid vocal bins symmetrically around the circle
+            const folded = i < HOLO_BAR_COUNT / 2 ? i : HOLO_BAR_COUNT - 1 - i;
+            const binIdx = Math.min(binCount - 1, Math.floor((folded / (HOLO_BAR_COUNT / 2)) * (binCount * 0.58)));
+            const raw = holoAudio.freqData[binIdx] / 255;
+            target = 0.14 + Math.pow(raw, 0.85) * 0.86;
+          } else if (speakingNow) {
+            // Smooth multi-harmonic sine-wave speech cadence envelope for speechSynthesis fallback
+            const syllable = 0.42 + 0.34 * Math.sin(t * 7.6) * Math.cos(t * 3.1) + 0.24 * Math.sin(t * 12.4 + 0.8);
+            const harmonic = 0.55 + 0.25 * Math.sin(angle * 4 + t * 5.2) + 0.20 * Math.cos(angle * 7 - t * 6.8);
+            target = Math.max(0.14, Math.min(0.96, 0.16 + Math.abs(syllable) * harmonic * 0.78));
+          } else if (hasLiveMicFft) {
+            const folded = i < HOLO_BAR_COUNT / 2 ? i : HOLO_BAR_COUNT - 1 - i;
+            const binIdx = Math.min(binCount - 1, Math.floor((folded / (HOLO_BAR_COUNT / 2)) * (binCount * 0.55)));
+            const raw = holoAudio.micFreqData[binIdx] / 255;
+            target = 0.14 + Math.pow(raw, 0.85) * 0.84;
+          } else if (listeningNow) {
+            const listenPulse = 0.22 + 0.18 * (0.5 + 0.5 * Math.sin(t * 4.2 - angle * 2));
+            target = listenPulse + 0.08 * Math.sin(t * 7.1 + angle * 5);
+          } else if (processingNow) {
+            const sweep = 0.5 + 0.5 * Math.sin(angle * 2 - t * 5.5);
+            target = 0.12 + sweep * 0.36;
+          }
+
+          const lerpRate = Math.min(1, dt * 14);
+          holoAudio.smoothedBars[i] += (target - holoAudio.smoothedBars[i]) * lerpRate;
+          levelAcc += holoAudio.smoothedBars[i];
+        }
+
+        const avgLevel = levelAcc / HOLO_BAR_COUNT;
+        holoAudio.smoothedLevel += (avgLevel - holoAudio.smoothedLevel) * Math.min(1, dt * 12);
+      }
+
+      function drawHoloMainCanvas(ctx, width, height, mode) {
+        const dprScale = width / 320;
+        const palette = getHoloPalette(mode);
+        const amp = holoAudio.smoothedLevel;
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.save();
+        ctx.scale(dprScale, dprScale);
+
+        // Outer reactive halo ring
+        ctx.beginPath();
+        ctx.arc(160, 160, 98 + amp * 13, 0, Math.PI * 2);
+        ctx.strokeStyle = palette.ring;
+        ctx.lineWidth = 1.4 + amp * 1.5;
+        ctx.shadowColor = palette.glow;
+        ctx.shadowBlur = 12 + amp * 20;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // 64-bar radial audio-reactive frequency spectrum around center core
+        const innerR = 72;
+        const maxBarLen = 38;
+        for (let i = 0; i < HOLO_BAR_COUNT; i++) {
+          const angle = (i / HOLO_BAR_COUNT) * Math.PI * 2 - Math.PI / 2;
+          const val = holoAudio.smoothedBars[i];
+          const len = 4 + val * maxBarLen;
+          const x1 = 160 + Math.cos(angle) * innerR;
+          const y1 = 160 + Math.sin(angle) * innerR;
+          const x2 = 160 + Math.cos(angle) * (innerR + len);
+          const y2 = 160 + Math.sin(angle) * (innerR + len);
+
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = i % 4 === 0 ? palette.tip : palette.bar;
+          ctx.globalAlpha = 0.38 + val * 0.62;
+          ctx.lineWidth = i % 4 === 0 ? 2.4 : 1.7;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          // Subtle glowing tip dot on active peaks
+          if (val > 0.28) {
+            ctx.beginPath();
+            ctx.arc(x2 + Math.cos(angle) * 3, y2 + Math.sin(angle) * 3, 1.3 + val * 1.0, 0, Math.PI * 2);
+            ctx.fillStyle = palette.tip;
+            ctx.globalAlpha = 0.32 + val * 0.6;
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+        ctx.restore();
+
+        // Subtle central glass core scale & glow reactivity
+        if (el.holoCoreGlass) {
+          const scale = 1 + Math.max(0, amp - 0.1) * 0.06;
+          el.holoCoreGlass.style.transform = `scale(${scale.toFixed(3)})`;
+          el.holoCoreGlass.style.boxShadow = `inset 0 1px 10px rgba(255,255,255,0.08), 0 0 ${(20 + amp * 28).toFixed(1)}px ${palette.glow}`;
+        }
+      }
+
+      function drawHoloMiniCanvas(ctx, width, height, mode) {
+        const dprScale = width / 42;
+        const palette = getHoloPalette(mode);
+        const amp = holoAudio.smoothedLevel;
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.save();
+        ctx.scale(dprScale, dprScale);
+
+        // Compact 32-tick (every 2nd of 64 bars) mini spectrum for 42x42 navbar clarity
+        const innerR = 8.5;
+        const maxBarLen = 5.5;
+        for (let i = 0; i < HOLO_BAR_COUNT; i += 2) {
+          const angle = (i / HOLO_BAR_COUNT) * Math.PI * 2 - Math.PI / 2;
+          const val = holoAudio.smoothedBars[i];
+          const len = 1.2 + val * maxBarLen;
+          ctx.beginPath();
+          ctx.moveTo(21 + Math.cos(angle) * innerR, 21 + Math.sin(angle) * innerR);
+          ctx.lineTo(21 + Math.cos(angle) * (innerR + len), 21 + Math.sin(angle) * (innerR + len));
+          ctx.strokeStyle = i % 8 === 0 ? palette.tip : palette.bar;
+          ctx.globalAlpha = 0.45 + val * 0.55;
+          ctx.lineWidth = 1.1;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+
+        // Core center pulse dot
+        ctx.globalAlpha = 0.75 + amp * 0.25;
+        ctx.beginPath();
+        ctx.arc(21, 21, 3.2 + amp * 1.4, 0, Math.PI * 2);
+        ctx.fillStyle = palette.bar;
+        ctx.shadowColor = palette.glow;
+        ctx.shadowBlur = 6 + amp * 8;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function runHoloVisualizerFrame(nowMs) {
+        const dt = holoAudio.lastFrameAt ? Math.min(0.05, (nowMs - holoAudio.lastFrameAt) / 1000) : 0.016;
+        holoAudio.lastFrameAt = nowMs;
+        const t = nowMs / 1000;
+
+        computeHoloBars(dt, t);
+
+        if (el.navHoloCanvas && !el.hudShell.classList.contains('hidden')) {
+          const navCtx = el.navHoloCanvas.getContext('2d');
+          if (navCtx) {
+            drawHoloMiniCanvas(navCtx, el.navHoloCanvas.width, el.navHoloCanvas.height, holoAudio.navMode);
+          }
+        }
+
+        if (el.liveCallHoloCanvas && !el.liveCallOverlay.classList.contains('hidden')) {
+          const liveCtx = el.liveCallHoloCanvas.getContext('2d');
+          if (liveCtx) {
+            const activeMode = state.voice.isLiveCallActive ? holoAudio.liveMode : holoAudio.navMode;
+            drawHoloMainCanvas(liveCtx, el.liveCallHoloCanvas.width, el.liveCallHoloCanvas.height, activeMode);
+          }
+        }
+
+        holoAudio.rafId = requestAnimationFrame(runHoloVisualizerFrame);
+      }
+
+      function startHoloVisualizerLoop() {
+        if (holoAudio.rafId !== null) return;
+        holoAudio.lastFrameAt = performance.now();
+        holoAudio.rafId = requestAnimationFrame(runHoloVisualizerFrame);
+      }
+
       function playAlarmChimeOnce() {
         const ctx = ensureAudioContext();
         if (!ctx) return;
@@ -1614,8 +2311,7 @@
 
       // ---------- Free British Neural TTS (Edge TTS + Browser Fallback) & Live Call HUD ----------
 
-      const MALE_VOICE_PRIORITY_REGEX = /google uk english male|ryan|daniel|george|oliver|arthur|david|ravi|prabhat|male/i;
-      const FEMALE_VOICE_REJECT_REGEX = /female|zira|hazel|susan|heera|kalpana|samantha|victoria|karen|moira|tessa|fiona/i;
+      const FEMALE_VOICE_REJECT_REGEX = /female|zira|hazel|susan|heera|kalpana|samantha|victoria|karen|moira|tessa|fiona|libby|sonia|maisie|aria|jenny|michelle|ana|ava|emma|natasha|clara|neerja/i;
 
       function cacheAndGetBrowserVoices() {
         if (!('speechSynthesis' in window)) return [];
@@ -1631,14 +2327,42 @@
         if (voices.length === 0) return null;
 
         const nonFemaleVoices = voices.filter((v) => !FEMALE_VOICE_REJECT_REGEX.test(String(v?.name || '')));
+        const isGb = (v) => /^en[-_]gb$/i.test(String(v?.lang || ''));
+        const isEn = (v) => /^en[-_]/i.test(String(v?.lang || ''));
 
-        const namedMale = nonFemaleVoices.find((v) => MALE_VOICE_PRIORITY_REGEX.test(String(v?.name || '')));
-        if (namedMale) return namedMale;
+        // 1) Microsoft Ryan Online (Natural) (en-GB) — J.A.R.V.I.S.-style British neural voice
+        const ryanOnline = nonFemaleVoices.find((v) => /microsoft\s+ryan\s+online/i.test(String(v?.name || '')) && isGb(v))
+          || nonFemaleVoices.find((v) => /microsoft\s+ryan\s+online/i.test(String(v?.name || '')));
+        if (ryanOnline) return ryanOnline;
 
-        const gbVoice = nonFemaleVoices.find((v) => v?.lang === 'en-GB' || v?.lang === 'en_GB');
-        if (gbVoice) return gbVoice;
+        // 2) Google UK English Male (en-GB)
+        const googleUkMale = nonFemaleVoices.find((v) => /google\s+uk\s+english\s+male/i.test(String(v?.name || '')));
+        if (googleUkMale) return googleUkMale;
 
-        // Do not fall back to generic en-US (Chrome maps it to Google US English Female)
+        // 3) Microsoft George Online (Natural) or Microsoft Thomas Online (Natural) (en-GB)
+        const georgeOrThomasOnline = nonFemaleVoices.find((v) => /microsoft\s+(george|thomas)\s+online/i.test(String(v?.name || '')) && isGb(v))
+          || nonFemaleVoices.find((v) => /microsoft\s+(george|thomas)\s+online/i.test(String(v?.name || '')));
+        if (georgeOrThomasOnline) return georgeOrThomasOnline;
+
+        // 4) Any other Online (Natural) English male voice (Ryan, Guy, Christopher, Eric, Steffan)
+        const otherOnlineMale = nonFemaleVoices.find((v) => {
+          const name = String(v?.name || '');
+          return /online/i.test(name) && /natural/i.test(name) && isEn(v) && /\b(ryan|guy|christopher|eric|steffan)\b/i.test(name);
+        });
+        if (otherOnlineMale) return otherOnlineMale;
+
+        // 5) Fallback to local Microsoft George / Daniel / Arthur (avoiding offline Microsoft David unless no British voice exists)
+        const localBritishMale = nonFemaleVoices.find((v) => /\b(microsoft\s+george|daniel|arthur)\b/i.test(String(v?.name || '')));
+        if (localBritishMale) return localBritishMale;
+
+        // Any other non-female British voice (e.g. Android UK English / Oliver / Ravi / Prabhat)
+        const anyGbVoice = nonFemaleVoices.find((v) => isGb(v));
+        if (anyGbVoice) return anyGbVoice;
+
+        // Only use offline Microsoft David if no British voice exists at all (still never fall back to en-US female)
+        const localDavid = nonFemaleVoices.find((v) => /microsoft\s+david/i.test(String(v?.name || '')));
+        if (localDavid) return localDavid;
+
         return null;
       }
 
@@ -1663,6 +2387,214 @@
 
       let isAiSpeaking = false;
 
+      const LIVE_IDLE_PLACEHOLDERS = new Set([
+        'Initializing microphone, Boss...',
+        'Listening for your command, Boss...',
+        'SpeechRecognition unsupported in this browser.',
+      ]);
+
+      const liveCaptionState = {
+        phase: 'idle', // 'idle' | 'question' | 'dissolving' | 'streaming'
+        dissolveTimer: null,
+        streamTimer: null,
+        wordTimers: [],
+        dissolveEndsAt: 0,
+        pendingResponseText: '',
+        pendingIsError: false,
+        streamWords: [],
+        revealedCount: 0,
+        audioRef: null,
+      };
+
+      function clearLiveCaptionTimers() {
+        if (liveCaptionState.dissolveTimer) {
+          clearTimeout(liveCaptionState.dissolveTimer);
+          liveCaptionState.dissolveTimer = null;
+        }
+        if (liveCaptionState.streamTimer) {
+          clearTimeout(liveCaptionState.streamTimer);
+          liveCaptionState.streamTimer = null;
+        }
+        if (liveCaptionState.wordTimers.length > 0) {
+          for (const tid of liveCaptionState.wordTimers) {
+            clearTimeout(tid);
+          }
+          liveCaptionState.wordTimers = [];
+        }
+      }
+
+      function settleInterruptedLiveCaptions() {
+        clearLiveCaptionTimers();
+        if (liveCaptionState.phase === 'dissolving' && el.liveCallUserCaption) {
+          el.liveCallUserCaption.textContent = '';
+          el.liveCallUserCaption.classList.remove('is-visible', 'is-dissolving');
+          liveCaptionState.phase = 'idle';
+        }
+        if (el.liveCallShakuniCaption) {
+          el.liveCallShakuniCaption.querySelectorAll('.shakuni-word').forEach((span) => {
+            span.classList.add('is-settled');
+          });
+        }
+      }
+
+      function resetLiveCaptionStage() {
+        clearLiveCaptionTimers();
+        liveCaptionState.phase = 'idle';
+        liveCaptionState.dissolveEndsAt = 0;
+        liveCaptionState.pendingResponseText = '';
+        liveCaptionState.pendingIsError = false;
+        liveCaptionState.streamWords = [];
+        liveCaptionState.revealedCount = 0;
+        liveCaptionState.audioRef = null;
+        if (el.liveCallUserCaption) {
+          el.liveCallUserCaption.textContent = '';
+          el.liveCallUserCaption.classList.remove('is-visible', 'is-dissolving');
+        }
+        if (el.liveCallShakuniCaption) {
+          el.liveCallShakuniCaption.innerHTML = '';
+          el.liveCallShakuniCaption.classList.remove('is-error');
+        }
+      }
+
+      function showLiveQuestion(rawQuestion) {
+        if (!el.liveCallUserCaption) return;
+        const cleaned = String(rawQuestion ?? '').replace(/^"(.*)"$/, '$1').trim();
+        if (!cleaned || LIVE_IDLE_PLACEHOLDERS.has(cleaned)) return;
+
+        clearLiveCaptionTimers();
+        liveCaptionState.pendingResponseText = '';
+        liveCaptionState.streamWords = [];
+        liveCaptionState.revealedCount = 0;
+        liveCaptionState.audioRef = null;
+        if (el.liveCallShakuniCaption) {
+          el.liveCallShakuniCaption.innerHTML = '';
+          el.liveCallShakuniCaption.classList.remove('is-error');
+        }
+
+        const wasShowingQuestion = liveCaptionState.phase === 'question';
+        liveCaptionState.phase = 'question';
+        el.liveCallUserCaption.textContent = cleaned;
+
+        if (!wasShowingQuestion) {
+          el.liveCallUserCaption.classList.remove('is-dissolving', 'is-visible');
+          void el.liveCallUserCaption.offsetWidth;
+          el.liveCallUserCaption.classList.add('is-visible');
+        }
+      }
+
+      function beginLiveQuestionDissolve(responseText, isError = false) {
+        const cleanResp = String(responseText ?? '').trim();
+        if (!cleanResp) return;
+        liveCaptionState.pendingResponseText = cleanResp;
+        liveCaptionState.pendingIsError = Boolean(isError);
+
+        if (liveCaptionState.phase === 'question' && el.liveCallUserCaption && el.liveCallUserCaption.textContent.trim()) {
+          clearLiveCaptionTimers();
+          liveCaptionState.phase = 'dissolving';
+          liveCaptionState.dissolveEndsAt = performance.now() + 480;
+          el.liveCallUserCaption.classList.remove('is-visible');
+          el.liveCallUserCaption.classList.add('is-dissolving');
+          liveCaptionState.dissolveTimer = setTimeout(() => {
+            liveCaptionState.dissolveTimer = null;
+            if (el.liveCallUserCaption) {
+              el.liveCallUserCaption.textContent = '';
+              el.liveCallUserCaption.classList.remove('is-dissolving');
+            }
+          }, 480);
+        } else if (liveCaptionState.phase !== 'dissolving') {
+          liveCaptionState.dissolveEndsAt = performance.now();
+        }
+      }
+
+      function renderStreamedWordsUpTo(targetCount) {
+        if (!el.liveCallShakuniCaption) return;
+        const clamped = Math.min(liveCaptionState.streamWords.length, Math.max(0, targetCount));
+        while (liveCaptionState.revealedCount < clamped) {
+          const word = liveCaptionState.streamWords[liveCaptionState.revealedCount];
+          const span = document.createElement('span');
+          span.className = 'shakuni-word';
+          span.textContent = liveCaptionState.revealedCount < liveCaptionState.streamWords.length - 1 ? `${word} ` : word;
+          el.liveCallShakuniCaption.appendChild(span);
+          liveCaptionState.revealedCount += 1;
+        }
+      }
+
+      function completeLiveResponseStream() {
+        if (liveCaptionState.streamTimer) {
+          clearTimeout(liveCaptionState.streamTimer);
+          liveCaptionState.streamTimer = null;
+        }
+        if (liveCaptionState.wordTimers.length > 0) {
+          for (const tid of liveCaptionState.wordTimers) {
+            clearTimeout(tid);
+          }
+          liveCaptionState.wordTimers = [];
+        }
+        if (liveCaptionState.phase === 'streaming' && liveCaptionState.streamWords.length > 0) {
+          renderStreamedWordsUpTo(liveCaptionState.streamWords.length);
+        }
+      }
+
+      function startLiveResponseAudioSync(responseText, audioEl = null, isError = false, fallbackDurationMs = null) {
+        if (!state.voice.isLiveCallActive || !el.liveCallShakuniCaption) return;
+        const cleanResp = String(responseText ?? '').trim();
+        if (!cleanResp) return;
+
+        if (liveCaptionState.phase === 'question') {
+          beginLiveQuestionDissolve(cleanResp, isError);
+        }
+
+        if (liveCaptionState.streamTimer) {
+          clearTimeout(liveCaptionState.streamTimer);
+          liveCaptionState.streamTimer = null;
+        }
+        if (liveCaptionState.wordTimers.length > 0) {
+          for (const tid of liveCaptionState.wordTimers) {
+            clearTimeout(tid);
+          }
+          liveCaptionState.wordTimers = [];
+        }
+
+        const words = cleanResp.split(/\s+/).filter(Boolean);
+        const audioDurationMs = audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0
+          ? audioEl.duration * 1000
+          : null;
+        const estMs = audioDurationMs || fallbackDurationMs || Math.max(1200, words.length * 300);
+        const rawCadence = (estMs * 0.72) / Math.max(1, words.length);
+        const cadenceMs = Math.max(45, Math.min(75, Math.round(rawCadence)));
+        const waitMs = Math.max(0, liveCaptionState.dissolveEndsAt - performance.now());
+
+        const beginStream = () => {
+          if (!state.voice.isLiveCallActive || !el.liveCallShakuniCaption) return;
+          if (el.liveCallUserCaption) {
+            el.liveCallUserCaption.textContent = '';
+            el.liveCallUserCaption.classList.remove('is-visible', 'is-dissolving');
+          }
+          el.liveCallShakuniCaption.innerHTML = '';
+          el.liveCallShakuniCaption.classList.toggle('is-error', Boolean(isError));
+
+          liveCaptionState.phase = 'streaming';
+          liveCaptionState.streamWords = words;
+          liveCaptionState.revealedCount = 0;
+          liveCaptionState.audioRef = audioEl || null;
+
+          // Schedule overlapping word reveals (45ms-75ms cadence) so 5-7+ words glide simultaneously
+          for (let i = 0; i < words.length; i++) {
+            const tid = setTimeout(() => {
+              if (liveCaptionState.phase !== 'streaming' || !state.voice.isLiveCallActive) return;
+              renderStreamedWordsUpTo(i + 1);
+            }, i * cadenceMs);
+            liveCaptionState.wordTimers.push(tid);
+          }
+        };
+
+        if (waitMs > 16) {
+          liveCaptionState.streamTimer = setTimeout(beginStream, waitMs);
+        } else {
+          beginStream();
+        }
+      }
+
       function setLiveCallPhase(phase, captionText = null, isError = false) {
         if (!state.voice.isLiveCallActive) return;
         if (isAiSpeaking && phase !== 'speaking' && phase !== 'error') return;
@@ -1671,35 +2603,41 @@
 
         if (phase === 'listening') {
           el.liveCallReactorSvg.setAttribute('data-hud-mode', 'listening');
-          el.liveCallStatusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#fc424a]/50 bg-[#fc424a]/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#fc424a]';
-          el.liveCallStatusPill.innerHTML = '<span class="h-2 w-2 rounded-full bg-[#fc424a] animate-ping"></span>LISTENING...';
+          if (el.liveCallHoloShell) el.liveCallHoloShell.setAttribute('data-hud-mode', 'listening');
+          holoAudio.liveMode = 'listening';
+          syncHoloCoreState('listening');
           if (captionText !== null) {
-            el.liveCallUserCaption.textContent = captionText;
+            showLiveQuestion(captionText);
           }
         } else if (phase === 'thinking') {
           el.liveCallReactorSvg.setAttribute('data-hud-mode', 'thinking');
-          el.liveCallStatusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#ffab00]/50 bg-[#ffab00]/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#ffab00]';
-          el.liveCallStatusPill.innerHTML = '<span class="h-2 w-2 rounded-full bg-[#ffab00] animate-pulse"></span>THINKING...';
+          if (el.liveCallHoloShell) el.liveCallHoloShell.setAttribute('data-hud-mode', 'thinking');
+          holoAudio.liveMode = 'thinking';
+          syncHoloCoreState('thinking');
           if (captionText !== null) {
-            el.liveCallUserCaption.textContent = captionText;
+            showLiveQuestion(captionText);
           }
         } else if (phase === 'speaking') {
           el.liveCallReactorSvg.setAttribute('data-hud-mode', 'speaking');
-          el.liveCallStatusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#0090e7]/50 bg-[#0090e7]/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#0090e7]';
-          el.liveCallStatusPill.innerHTML = '<span class="h-2 w-2 rounded-full bg-[#0090e7] animate-pulse"></span>SPEAKING...';
+          if (el.liveCallHoloShell) el.liveCallHoloShell.setAttribute('data-hud-mode', 'speaking');
+          holoAudio.liveMode = 'speaking';
+          syncHoloCoreState('speaking');
           if (captionText !== null) {
-            el.liveCallShakuniCaption.textContent = captionText;
-            el.liveCallShakuniCaption.className = isError
-              ? 'text-xs sm:text-sm font-semibold text-[#fc424a] leading-snug break-words'
-              : 'text-xs sm:text-sm font-medium text-slate-300 leading-snug break-words';
+            beginLiveQuestionDissolve(captionText, isError);
+            if (!isAiSpeaking) {
+              startLiveResponseAudioSync(captionText, null, isError);
+            }
           }
         } else if (phase === 'error') {
           el.liveCallReactorSvg.setAttribute('data-hud-mode', 'target_hit');
-          el.liveCallStatusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#fc424a]/70 bg-[#fc424a]/20 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#fc424a]';
-          el.liveCallStatusPill.innerHTML = '<span class="h-2 w-2 rounded-full bg-[#fc424a]"></span>ERROR';
+          if (el.liveCallHoloShell) el.liveCallHoloShell.setAttribute('data-hud-mode', 'target_hit');
+          holoAudio.liveMode = 'target_hit';
+          syncHoloCoreState('target_hit');
           if (captionText !== null) {
-            el.liveCallShakuniCaption.textContent = captionText;
-            el.liveCallShakuniCaption.className = 'text-xs sm:text-sm font-semibold text-[#fc424a] leading-snug break-words';
+            beginLiveQuestionDissolve(captionText, true);
+            if (!isAiSpeaking) {
+              startLiveResponseAudioSync(captionText, null, true, 1400);
+            }
           }
         }
       }
@@ -1714,8 +2652,13 @@
 
       function stopAllShakuniAudio() {
         state.voice.playbackToken += 1;
+        settleInterruptedLiveCaptions();
         clearTimeout(state.voice.ttsSafetyTimer);
         state.voice.ttsSafetyTimer = null;
+        if (state.voice.ttsAbortController) {
+          try { state.voice.ttsAbortController.abort(); } catch (_) {}
+          state.voice.ttsAbortController = null;
+        }
         if (window._activeUtterance) {
           try {
             window._activeUtterance.onstart = null;
@@ -1755,10 +2698,11 @@
 
       async function synthesizeEdgeNeuralBlob(cleanText, voiceName) {
         const mod = await loadEdgeTtsModule();
+        const edgeOptions = { pitch: '+0Hz', rate: '+4%' };
 
         // Support edge-tts-universal / Communicate / EdgeTTS browser exports
         if (typeof mod.EdgeTTS === 'function') {
-          const tts = new mod.EdgeTTS(cleanText, voiceName);
+          const tts = new mod.EdgeTTS(cleanText, voiceName, edgeOptions);
           const result = await tts.synthesize();
           if (result instanceof Blob) return result;
           if (result?.audio instanceof Blob) return result.audio;
@@ -1771,7 +2715,7 @@
         }
 
         if (typeof mod.Communicate === 'function') {
-          const comm = new mod.Communicate(cleanText, { voice: voiceName });
+          const comm = new mod.Communicate(cleanText, { voice: voiceName, ...edgeOptions });
           const chunks = [];
           for await (const item of comm.stream()) {
             if (item?.type === 'audio' && item.data) {
@@ -1786,7 +2730,7 @@
         }
 
         if (typeof mod.synthesize === 'function') {
-          const out = await mod.synthesize(cleanText, { voice: voiceName });
+          const out = await mod.synthesize(cleanText, { voice: voiceName, ...edgeOptions });
           if (out instanceof Blob) return out;
           if (out instanceof ArrayBuffer || ArrayBuffer.isView(out)) {
             return new Blob([out], { type: 'audio/mpeg' });
@@ -1842,6 +2786,7 @@
           if (playbackToken !== state.voice.playbackToken) return;
           isAiSpeaking = false;
           state.voice.isSpeaking = false;
+          completeLiveResponseStream();
           const baseMode = state.tracking.status === 'TRACKING' ? 'scanning' : state.tracking.status === 'TARGET_HIT' ? 'target_hit' : 'standby';
           setHudState(baseMode);
           if (isErr) {
@@ -1865,7 +2810,16 @@
             window.speechSynthesis.cancel();
           }
 
+          const selectedVoice = resolveShakuniBrowserVoice() || state.voice.selectedVoice;
+          if (selectedVoice) {
+            state.voice.selectedVoice = selectedVoice;
+            addLog(`[Voice] Using: ${selectedVoice.name}`, 'info');
+          } else {
+            addLog('[Voice] Using: Browser en-GB default', 'info');
+          }
+
           let sentenceIndex = 0;
+          let fallbackStreamStarted = false;
           const speakNextSentence = () => {
             if (settled || playbackToken !== state.voice.playbackToken) return;
             if (sentenceIndex >= sentences.length) {
@@ -1875,15 +2829,13 @@
 
             const sentenceText = sentences[sentenceIndex++];
             const utterance = new SpeechSynthesisUtterance(sentenceText);
-            const voice = resolveShakuniBrowserVoice() || state.voice.selectedVoice;
-            if (voice) {
-              state.voice.selectedVoice = voice;
-              utterance.voice = voice;
-              utterance.lang = voice.lang || 'en-GB';
+            if (selectedVoice) {
+              utterance.voice = selectedVoice;
+              utterance.lang = selectedVoice.lang || 'en-GB';
             } else {
               utterance.lang = 'en-GB';
             }
-            utterance.pitch = 0.85;
+            utterance.pitch = 1.0;
             utterance.rate = 1.02;
 
             // Keep active utterance referenced on window so Chrome's GC does not kill audio mid-sentence
@@ -1903,6 +2855,10 @@
               setHudState('speaking');
               if (state.voice.isLiveCallActive) {
                 setLiveCallPhase(isError ? 'error' : 'speaking', captionText, isError);
+                if (!fallbackStreamStarted) {
+                  fallbackStreamStarted = true;
+                  startLiveResponseAudioSync(captionText, null, isError);
+                }
               }
             };
 
@@ -1939,11 +2895,10 @@
           .replace(/S\.H\.A\.K\.U\.N\.I\.?/gi, 'Shakuni')
           .replace(/\bSHAKUNI\b/g, 'Shakuni');
 
-        if (state.voice.isLiveCallActive && cleanCaption) {
-          setLiveCallPhase(isError ? 'error' : 'speaking', cleanCaption, isError);
-        }
-
         if (!mustSpeak) {
+          if (state.voice.isLiveCallActive && cleanCaption) {
+            setLiveCallPhase(isError ? 'error' : 'speaking', cleanCaption, isError);
+          }
           setHudState(state.tracking.status === 'TRACKING' ? 'scanning' : 'standby');
           if (allowLiveCallContinue && state.voice.isLiveCallActive && !isAiSpeaking && !state.voice.isListening && !state.voice.isThinking) {
             scheduleNextLiveCallListen();
@@ -1976,30 +2931,40 @@
           setLiveCallPhase(isError ? 'error' : 'speaking', cleanCaption, isError);
         }
 
-        const voicePersona = state.voice.persona || DEFAULT_VOICE_PERSONA;
         if ('speechSynthesis' in window) {
           state.voice.selectedVoice = resolveShakuniBrowserVoice();
         }
 
+        const controller = new AbortController();
+        state.voice.ttsAbortController = controller;
+        const xttsTimeoutId = setTimeout(() => controller.abort(), XTTS_TIMEOUT_MS);
+
         try {
-          let timeoutId;
-          const audioBlob = await Promise.race([
-            synthesizeEdgeNeuralBlob(cleanSpoken, voicePersona),
-            new Promise((_, reject) => {
-              timeoutId = setTimeout(() => reject(new Error(`Edge Neural TTS timeout (>${EDGE_TTS_TIMEOUT_MS}ms)`)), EDGE_TTS_TIMEOUT_MS);
-            }),
-          ]);
-          clearTimeout(timeoutId);
+          const response = await fetch(XTTS_SERVER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: cleanSpoken }),
+            signal: controller.signal,
+          });
+          if (!response.ok) {
+            throw new Error(`XTTS server HTTP ${response.status}`);
+          }
+          const audioBlob = await response.blob();
+          clearTimeout(xttsTimeoutId);
+          if (state.voice.ttsAbortController === controller) {
+            state.voice.ttsAbortController = null;
+          }
 
           if (playbackToken !== state.voice.playbackToken) return;
 
           if (!audioBlob || audioBlob.size === 0) {
-            throw new Error('Empty Edge TTS audio blob');
+            throw new Error('Empty XTTS audio blob');
           }
 
           try {
             const url = URL.createObjectURL(audioBlob);
             const audio = new Audio(url);
+            connectAudioElementToHoloAnalyser(audio);
             state.voice.currentAudio = audio;
             state.voice.currentAudioUrl = url;
             isAiSpeaking = true;
@@ -2011,21 +2976,28 @@
             }
 
             let audioSettled = false;
-            const finishAudioPlayback = () => {
-              if (audioSettled) return;
-              audioSettled = true;
-              clearTimeout(state.voice.ttsSafetyTimer);
-              state.voice.ttsSafetyTimer = null;
+            const cleanupAudioResources = () => {
               if (state.voice.currentAudio === audio) {
                 state.voice.currentAudio = null;
               }
               if (state.voice.currentAudioUrl === url) {
                 try { URL.revokeObjectURL(url); } catch (_) {}
                 state.voice.currentAudioUrl = null;
+              } else {
+                try { URL.revokeObjectURL(url); } catch (_) {}
               }
+            };
+
+            const finishAudioPlayback = () => {
+              if (audioSettled) return;
+              audioSettled = true;
+              clearTimeout(state.voice.ttsSafetyTimer);
+              state.voice.ttsSafetyTimer = null;
+              cleanupAudioResources();
               if (playbackToken !== state.voice.playbackToken) return;
               isAiSpeaking = false;
               state.voice.isSpeaking = false;
+              completeLiveResponseStream();
               const baseMode = state.tracking.status === 'TRACKING' ? 'scanning' : state.tracking.status === 'TARGET_HIT' ? 'target_hit' : 'standby';
               setHudState(baseMode);
               if (allowLiveCallContinue && state.voice.isLiveCallActive && !state.voice.isListening && !state.voice.isThinking) {
@@ -2040,11 +3012,7 @@
               audioSettled = true;
               clearTimeout(state.voice.ttsSafetyTimer);
               state.voice.ttsSafetyTimer = null;
-              if (state.voice.currentAudioUrl === url) {
-                try { URL.revokeObjectURL(url); } catch (_) {}
-                state.voice.currentAudioUrl = null;
-              }
-              state.voice.currentAudio = null;
+              cleanupAudioResources();
               if (playbackToken !== state.voice.playbackToken) return;
               speakBrowserFallback(cleanSpoken, { allowLiveCallContinue, isError, playbackToken, captionText: cleanCaption });
             };
@@ -2055,12 +3023,13 @@
                 audio.pause();
                 audio.src = '';
               } catch (_) {}
-              if (state.voice.currentAudioUrl === url) {
-                try { URL.revokeObjectURL(url); } catch (_) {}
-                state.voice.currentAudioUrl = null;
-              }
+              cleanupAudioResources();
               return;
             }
+            if (state.voice.isLiveCallActive) {
+              startLiveResponseAudioSync(cleanCaption, audio, isError);
+            }
+            addLog('[Voice] Using: XTTS-v2 Local Cloned Voice', 'info');
             clearTimeout(state.voice.ttsSafetyTimer);
             state.voice.ttsSafetyTimer = setTimeout(() => {
               addLog('Audio playback safety timeout (45s) reached.', 'warn');
@@ -2081,12 +3050,19 @@
               try { URL.revokeObjectURL(state.voice.currentAudioUrl); } catch (_) {}
               state.voice.currentAudioUrl = null;
             }
-            addLog(`Audio playback fallback (${playErr?.message || playErr}).`, 'info');
+            addLog(`XTTS audio playback fallback (${playErr?.message || playErr}).`, 'info');
             speakBrowserFallback(cleanSpoken, { allowLiveCallContinue, isError, playbackToken, captionText: cleanCaption });
           }
         } catch (err) {
+          clearTimeout(xttsTimeoutId);
+          if (state.voice.ttsAbortController === controller) {
+            state.voice.ttsAbortController = null;
+          }
           if (playbackToken !== state.voice.playbackToken) return;
-          addLog(`Neural TTS fallback (${err.message}).`, 'info');
+          const reason = err?.name === 'AbortError'
+            ? `XTTS timeout (>${XTTS_TIMEOUT_MS}ms)`
+            : (err?.message || 'XTTS server unreachable');
+          addLog(`XTTS fallback (${reason}).`, 'info');
           speakBrowserFallback(cleanSpoken, { allowLiveCallContinue, isError, playbackToken, captionText: cleanCaption });
         }
       }
@@ -2096,10 +3072,14 @@
       }
 
       async function lockMicStreamOnce() {
-        if (window.liveMicStream) return window.liveMicStream;
+        if (window.liveMicStream) {
+          connectMicStreamToHoloAnalyser(window.liveMicStream);
+          return window.liveMicStream;
+        }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
         try {
           window.liveMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          connectMicStreamToHoloAnalyser(window.liveMicStream);
           return window.liveMicStream;
         } catch (err) {
           addLog(`Mic stream permission notice: ${err.message}`, 'warn');
@@ -2108,6 +3088,7 @@
       }
 
       function releaseMicStream() {
+        holoAudio.micStreamConnected = null;
         if (window.liveMicStream) {
           try {
             window.liveMicStream.getTracks().forEach((track) => track.stop());
@@ -2168,9 +3149,8 @@
         state.voice.handsFreeLoop = true;
         state.voice.isThinking = false;
         updateVoiceControlsUI();
+        resetLiveCaptionStage();
         el.liveCallOverlay.classList.remove('hidden');
-        el.liveCallShakuniCaption.textContent = 'Standing by, Sir.';
-        el.liveCallShakuniCaption.className = 'text-xs sm:text-sm font-medium text-slate-300 leading-snug break-words';
         setLiveCallPhase('listening', 'Initializing microphone, Boss...');
 
         if (!isMobile) {
@@ -2199,6 +3179,7 @@
 
         stopAllShakuniAudio();
         releaseMicStream();
+        resetLiveCaptionStage();
 
         el.liveCallOverlay.classList.add('hidden');
         updateVoiceControlsUI();
@@ -2475,19 +3456,19 @@
       function updatePermissionBadge() {
         if (!('Notification' in window)) {
           el.notifPermissionBadge.textContent = 'Notifications: Unsupported';
-          el.notifPermissionBadge.className = 'inline-block mt-1 rounded-md border border-[#fc424a]/40 bg-[#fc424a]/10 px-2 py-0.5 text-[11px] font-semibold text-[#fc424a]';
+          el.notifPermissionBadge.className = 'inline-block mt-1.5 rounded-full border border-[#f87171]/35 bg-[#f87171]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#fca5a5]';
           return;
         }
         const perm = Notification.permission;
         if (perm === 'granted') {
           el.notifPermissionBadge.textContent = 'Notifications: Allowed';
-          el.notifPermissionBadge.className = 'inline-block mt-1 rounded-md border border-[#00d25b]/40 bg-[#00d25b]/10 px-2 py-0.5 text-[11px] font-semibold text-[#00d25b]';
+          el.notifPermissionBadge.className = 'inline-block mt-1.5 rounded-full border border-[#4ade80]/30 bg-[#4ade80]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#4ade80]';
         } else if (perm === 'denied') {
           el.notifPermissionBadge.textContent = 'Notifications: Blocked';
-          el.notifPermissionBadge.className = 'inline-block mt-1 rounded-md border border-[#fc424a]/40 bg-[#fc424a]/10 px-2 py-0.5 text-[11px] font-semibold text-[#fc424a]';
+          el.notifPermissionBadge.className = 'inline-block mt-1.5 rounded-full border border-[#f87171]/35 bg-[#f87171]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#fca5a5]';
         } else {
           el.notifPermissionBadge.textContent = 'Notifications: Not Requested';
-          el.notifPermissionBadge.className = 'inline-block mt-1 rounded-md border border-[#ffab00]/40 bg-[#ffab00]/10 px-2 py-0.5 text-[11px] font-semibold text-[#ffab00]';
+          el.notifPermissionBadge.className = 'inline-block mt-1.5 rounded-full border border-[#e5a95c]/35 bg-[#e5a95c]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#e5a95c]';
         }
       }
 
@@ -3386,9 +4367,9 @@
 
         if (total === 0) {
           el.matchesGrid.innerHTML = `
-            <div class="col-span-full corona-card p-8 text-center">
-              <p class="text-xs sm:text-sm font-semibold text-slate-400">
-                No ${escapeHtml(state.sport)} events loaded. Tap <span class="text-[#00d25b]">LOAD ${escapeHtml(state.sport.toUpperCase())}</span>.
+            <div class="col-span-full corona-well p-8 text-center">
+              <p class="text-xs sm:text-sm font-medium text-zinc-400">
+                No ${escapeHtml(state.sport)} events loaded. Tap <span class="text-[#818cf8] font-semibold">LOAD ${escapeHtml(state.sport.toUpperCase())}</span>.
               </p>
             </div>`;
           return;
@@ -3396,8 +4377,8 @@
 
         if (filtered.length === 0) {
           el.matchesGrid.innerHTML = `
-            <div class="col-span-full corona-card p-8 text-center">
-              <p class="text-xs sm:text-sm font-semibold text-slate-400">
+            <div class="col-span-full corona-well p-8 text-center">
+              <p class="text-xs sm:text-sm font-medium text-zinc-400">
                 No events match your current filter.
               </p>
             </div>`;
@@ -3418,25 +4399,25 @@
 
           let cardExtraCls = '';
           if (isTargetHit) {
-            cardExtraCls = 'target-hit-pulse border-[#fc424a]';
+            cardExtraCls = 'target-hit-pulse border-[#f87171]/60';
           } else if (isBeingTracked) {
-            cardExtraCls = 'border-[#00d25b]/80 ring-1 ring-[#00d25b]/35';
+            cardExtraCls = 'border-[#6366f1]/55 ring-1 ring-[#6366f1]/30';
           } else if (isMatchEnded) {
-            cardExtraCls = 'border-[#ffab00]/50 opacity-85';
+            cardExtraCls = 'border-[#e5a95c]/35 opacity-80';
           }
 
-          card.className = `corona-card flex flex-col justify-between overflow-hidden min-w-0 ${animateEntrance ? 'card-stagger' : ''} ${cardExtraCls}`;
+          card.className = `studio-bezel-outer flex flex-col justify-between min-w-0 ${animateEntrance ? 'card-stagger' : ''} ${cardExtraCls}`;
           if (animateEntrance) {
             card.style.animationDelay = `${Math.min(idx, 12) * 35}ms`;
           }
 
           const statusPillHtml = isTargetHit
-            ? `<span class="inline-flex items-center rounded-md bg-[#fc424a] px-2 py-0.5 text-[11px] font-extrabold uppercase text-white shrink-0">TARGET HIT</span>`
+            ? `<span class="inline-flex items-center rounded-full bg-[#f87171]/20 border border-[#f87171]/40 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#fecaca] shrink-0">TARGET HIT</span>`
             : isMatchEnded
-              ? `<span class="inline-flex items-center rounded-md bg-slate-700 border border-slate-500 px-2 py-0.5 text-[11px] font-extrabold uppercase text-slate-200 shrink-0">MATCH ENDED</span>`
+              ? `<span class="inline-flex items-center rounded-full bg-zinc-800 border border-white/[0.08] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-300 shrink-0">MATCH ENDED</span>`
               : live
-                ? `<span class="inline-flex items-center gap-1.5 rounded-md bg-[#00d25b]/15 border border-[#00d25b]/40 px-2 py-0.5 text-[11px] font-bold text-[#00d25b] shrink-0"><span class="h-1.5 w-1.5 rounded-full bg-[#00d25b] animate-pulse"></span>LIVE${match.live_score ? ` • ${escapeHtml(match.live_score)}` : ''}</span>`
-                : `<span class="tabular-nums inline-flex items-center rounded-md bg-[#0f1015] border border-[#2a3038] px-2 py-0.5 text-[11px] font-medium text-slate-300 shrink-0">${escapeHtml(formatLocalTime(match.commence_time))}</span>`;
+                ? `<span class="inline-flex items-center gap-1.5 rounded-full bg-[#4ade80]/10 border border-[#4ade80]/30 px-2.5 py-0.5 text-[10px] font-semibold text-[#4ade80] shrink-0"><span class="h-1.5 w-1.5 rounded-full bg-[#4ade80] animate-pulse"></span>LIVE${match.live_score ? ` • ${escapeHtml(match.live_score)}` : ''}</span>`
+                : `<span class="tabular-nums inline-flex items-center rounded-full bg-[#16161b] border border-white/[0.08] px-2.5 py-0.5 text-[10px] font-medium text-zinc-300 shrink-0">${escapeHtml(formatLocalTime(match.commence_time))}</span>`;
 
           const flashCls =
             match.oddsFlash === 'emerald'
@@ -3462,93 +4443,95 @@
                 : 'No odds';
 
           card.innerHTML = `
-            <div class="p-4 space-y-3 min-w-0 flex-1 flex flex-col justify-between">
-              <div class="space-y-3 min-w-0">
-                <div class="flex items-start justify-between gap-2">
-                  <span class="inline-flex items-center rounded-md border border-[#2a3038] bg-[#0f1015] px-2 py-0.5 text-[11px] font-semibold text-slate-300 break-words min-w-0">
-                    ${escapeHtml(match.sport_title)}
-                  </span>
-                  ${statusPillHtml}
-                </div>
+            <div class="studio-bezel-inner flex-1 flex flex-col justify-between overflow-hidden">
+              <div class="p-4 sm:p-5 space-y-3.5 min-w-0 flex-1 flex flex-col justify-between">
+                <div class="space-y-3 min-w-0">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="inline-flex items-center rounded-full border border-white/[0.07] bg-[#16161b] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300 break-words min-w-0">
+                      ${escapeHtml(match.sport_title)}
+                    </span>
+                    ${statusPillHtml}
+                  </div>
 
-                <div class="corona-well p-3 space-y-2.5 ${flashCls}">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${match.sport === 'tennis' ? 'P1' : 'TEAM 1'}</div>
-                      <div class="truncate text-sm font-bold text-white" title="${escapeHtml(match.home_team)}">
-                        ${escapeHtml(match.home_team)}
+                  <div class="corona-well p-3.5 space-y-2.5 ${flashCls}">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#71717a]">${match.sport === 'tennis' ? 'P1' : 'TEAM 1'}</div>
+                        <div class="truncate text-sm font-semibold text-[#f4f4f6]" title="${escapeHtml(match.home_team)}">
+                          ${escapeHtml(match.home_team)}
+                        </div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="tabular-nums text-lg font-bold leading-none ${odds.team1 !== null ? 'text-[#4ade80]' : 'text-zinc-600'}">
+                          ${formatOdds(odds.team1)}
+                        </div>
+                        <div class="tabular-nums mt-1 text-[10px] text-[#71717a]">${escapeHtml(side1Sub)}</div>
                       </div>
                     </div>
-                    <div class="text-right shrink-0">
-                      <div class="tabular-nums text-lg font-bold leading-none ${odds.team1 !== null ? 'text-[#00d25b]' : 'text-slate-500'}">
-                        ${formatOdds(odds.team1)}
+
+                    <div class="border-t border-white/[0.06]"></div>
+
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#71717a]">${match.sport === 'tennis' ? 'P2' : 'TEAM 2'}</div>
+                        <div class="truncate text-sm font-semibold text-[#f4f4f6]" title="${escapeHtml(match.away_team)}">
+                          ${escapeHtml(match.away_team)}
+                        </div>
                       </div>
-                      <div class="tabular-nums mt-1 text-[10px] text-slate-400">${escapeHtml(side1Sub)}</div>
+                      <div class="text-right shrink-0">
+                        <div class="tabular-nums text-lg font-bold leading-none ${odds.team2 !== null ? 'text-[#818cf8]' : 'text-zinc-600'}">
+                          ${formatOdds(odds.team2)}
+                        </div>
+                        <div class="tabular-nums mt-1 text-[10px] text-[#71717a]">${escapeHtml(side2Sub)}</div>
+                      </div>
                     </div>
                   </div>
 
-                  <div class="border-t border-[#2a3038]"></div>
+                  ${match.oddsError ? `<div class="text-xs font-medium text-[#fca5a5]">${escapeHtml(match.oddsError)}</div>` : ''}
 
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${match.sport === 'tennis' ? 'P2' : 'TEAM 2'}</div>
-                      <div class="truncate text-sm font-bold text-white" title="${escapeHtml(match.away_team)}">
-                        ${escapeHtml(match.away_team)}
-                      </div>
-                    </div>
-                    <div class="text-right shrink-0">
-                      <div class="tabular-nums text-lg font-bold leading-none ${odds.team2 !== null ? 'text-[#00d25b]' : 'text-slate-500'}">
-                        ${formatOdds(odds.team2)}
-                      </div>
-                      <div class="tabular-nums mt-1 text-[10px] text-slate-400">${escapeHtml(side2Sub)}</div>
-                    </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" ${match.oddsLoading ? 'disabled' : ''}
+                      class="check-odds-btn btn-liquid min-h-[40px] rounded-full border border-white/[0.09] bg-[#18181d] hover:bg-[#1f1f26] hover:border-white/[0.18] disabled:opacity-50 px-3 text-xs font-semibold text-zinc-200">
+                      ${match.oddsLoading ? 'Checking...' : 'Check Odds'}
+                    </button>
+                    <button type="button"
+                      class="ask-gemini-btn btn-liquid min-h-[40px] rounded-full border border-[rgba(129,140,248,0.28)] bg-[rgba(99,102,241,0.14)] hover:bg-[rgba(99,102,241,0.22)] px-3 text-xs font-semibold text-[#c7d2fe]">
+                      ✨ Ask Gemini
+                    </button>
                   </div>
                 </div>
 
-                ${match.oddsError ? `<div class="text-xs font-medium text-[#fc424a]">${escapeHtml(match.oddsError)}</div>` : ''}
+                <div class="pt-3.5 border-t border-white/[0.06] space-y-2.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <select aria-label="Watch Side"
+                      class="team-select studio-field min-h-[42px] w-full rounded-[12px] px-3 py-2 text-base">
+                      <option value="team1">${escapeHtml(match.home_team)}</option>
+                      <option value="team2">${escapeHtml(match.away_team)}</option>
+                      <option value="either">Either Side</option>
+                    </select>
 
-                <div class="grid grid-cols-2 gap-2">
-                  <button type="button" ${match.oddsLoading ? 'disabled' : ''}
-                    class="check-odds-btn btn-liquid min-h-[44px] rounded-xl border border-[#2a3038] bg-[#0f1015] hover:border-[#0090e7] disabled:opacity-50 px-2.5 text-xs font-bold text-slate-200">
-                    ${match.oddsLoading ? 'Checking...' : 'Check Odds'}
-                  </button>
+                    <input type="number" step="0.01" min="1.01" placeholder="Target e.g. 2.15"
+                      class="target-odds-input studio-field min-h-[42px] w-full rounded-[12px] px-3 py-2 text-base tabular-nums placeholder-zinc-500" />
+                  </div>
+
+                  <p class="card-validation-error hidden text-xs font-medium text-[#fca5a5]"></p>
+
                   <button type="button"
-                    class="ask-gemini-btn btn-liquid min-h-[44px] rounded-xl border border-[#8f5fe8]/45 bg-[#8f5fe8]/15 hover:bg-[#8f5fe8]/25 px-2.5 text-xs font-bold text-[#e2d6ff]">
-                    ✨ Ask Gemini
+                    class="start-tracking-btn btn-liquid min-h-[42px] w-full rounded-full px-4 text-xs font-semibold uppercase tracking-[0.06em] ${
+                      isTargetHit
+                        ? 'bg-[#f87171]/20 hover:bg-[#f87171]/30 border border-[#f87171]/45 text-[#fecaca]'
+                        : isBeingTracked
+                          ? 'bg-[#f87171]/14 hover:bg-[#f87171]/24 border border-[#f87171]/35 text-[#fca5a5]'
+                          : isMatchEnded
+                            ? 'bg-[#141418] border border-white/[0.06] text-zinc-500'
+                            : 'bg-[#16161b] hover:bg-[#1e1e26] border border-white/[0.10] hover:border-[#6366f1]/50 text-[#f4f4f6]'
+                    }">
+                    ${isTargetHit ? 'TARGET HIT — Track Again' : isBeingTracked ? 'Stop Tracking' : isMatchEnded ? 'MATCH ENDED' : 'Start Tracking'}
                   </button>
                 </div>
               </div>
-
-              <div class="pt-3 border-t border-[#2c2e33] space-y-2.5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <select aria-label="Watch Side"
-                    class="team-select min-h-[44px] w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3 py-2 text-base text-white focus:border-[#00d25b] focus:outline-none">
-                    <option value="team1">${escapeHtml(match.home_team)}</option>
-                    <option value="team2">${escapeHtml(match.away_team)}</option>
-                    <option value="either">Either Side</option>
-                  </select>
-
-                  <input type="number" step="0.01" min="1.01" placeholder="Target e.g. 2.15"
-                    class="target-odds-input min-h-[44px] w-full rounded-xl border border-[#2a3038] bg-[#0f1015] px-3 py-2 text-base tabular-nums text-white placeholder-slate-500 focus:border-[#00d25b] focus:outline-none" />
-                </div>
-
-                <p class="card-validation-error hidden text-xs font-medium text-[#fc424a]"></p>
-
-                <button type="button"
-                  class="start-tracking-btn btn-liquid min-h-[44px] w-full rounded-xl px-4 text-xs font-extrabold uppercase tracking-wider ${
-                    isTargetHit
-                      ? 'bg-[#fc424a] hover:bg-[#ff565d] text-white'
-                      : isBeingTracked
-                        ? 'bg-[#fc424a]/20 hover:bg-[#fc424a]/35 border border-[#fc424a]/60 text-[#fc424a]'
-                        : isMatchEnded
-                          ? 'bg-slate-800 border border-[#2c2e33] text-slate-300'
-                          : 'bg-[#00d25b] hover:bg-[#00e363] text-black shadow-md shadow-[#00d25b]/15'
-                  }">
-                  ${isTargetHit ? 'TARGET HIT — Track Again' : isBeingTracked ? 'Stop Tracking' : isMatchEnded ? 'MATCH ENDED' : 'Start Tracking'}
-                </button>
-              </div>
+              ${isBeingTracked ? '<div class="liquid-tracking-bar"></div>' : ''}
             </div>
-            ${isBeingTracked ? '<div class="liquid-tracking-bar"></div>' : ''}
           `;
 
           const checkOddsBtn = card.querySelector('.check-odds-btn');
@@ -3645,21 +4628,21 @@
 
         if (t.status === 'TRACKING') {
           el.kpiTracker.textContent = formatLiveOddsForTracker(t.match, t.selection, t.latestOdds);
-          el.kpiTracker.className = 'mt-1 text-base sm:text-lg font-bold text-[#00d25b] tabular-nums truncate';
+          el.kpiTracker.className = 'mt-1.5 text-base sm:text-lg font-semibold text-[#4ade80] tabular-nums truncate';
           if (state.hudMode === 'standby' || state.hudMode === 'scanning') {
             setHudState('scanning');
           }
         } else if (t.status === 'TARGET_HIT') {
           el.kpiTracker.textContent = 'TARGET HIT';
-          el.kpiTracker.className = 'mt-1 text-base sm:text-lg font-bold text-[#fc424a] tabular-nums truncate';
+          el.kpiTracker.className = 'mt-1.5 text-base sm:text-lg font-semibold text-[#f87171] tabular-nums truncate';
           setHudState('target_hit', `TARGET HIT — ${t.match?.home_team || ''} VS ${t.match?.away_team || ''}`.toUpperCase());
         } else if (t.status === 'MATCH_ENDED') {
           el.kpiTracker.textContent = 'MATCH ENDED';
-          el.kpiTracker.className = 'mt-1 text-base sm:text-lg font-bold text-slate-400 tabular-nums truncate';
+          el.kpiTracker.className = 'mt-1.5 text-base sm:text-lg font-semibold text-zinc-400 tabular-nums truncate';
           setHudState('standby', 'MATCH CONCLUDED — TRACKER DISENGAGED');
         } else {
           el.kpiTracker.textContent = t.status === 'STOPPED' ? 'STOPPED' : 'IDLE';
-          el.kpiTracker.className = 'mt-1 text-base sm:text-lg font-bold text-[#ffab00] tabular-nums truncate';
+          el.kpiTracker.className = 'mt-1.5 text-base sm:text-lg font-semibold text-[#e5a95c] tabular-nums truncate';
           if (state.hudMode === 'scanning') {
             setHudState('standby');
           }
@@ -3681,25 +4664,25 @@
 
         if (t.status === 'TRACKING') {
           el.trackerStatePill.textContent = 'TRACKING ACTIVE (45s)';
-          el.trackerStatePill.className = 'rounded-md px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider bg-[#00d25b]/20 text-[#00d25b] border border-[#00d25b]/40';
+          el.trackerStatePill.className = 'rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-[#4ade80]/10 text-[#4ade80] border border-[#4ade80]/30';
           el.trackerCountdownRow.classList.remove('hidden');
           el.trackerPanelLiquidBar.classList.remove('hidden');
           el.stopTrackingBtn.disabled = false;
         } else if (t.status === 'TARGET_HIT') {
           el.trackerStatePill.textContent = 'TARGET HIT — STOPPED';
-          el.trackerStatePill.className = 'rounded-md px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider bg-[#fc424a]/20 text-[#fc424a] border border-[#fc424a]/40';
+          el.trackerStatePill.className = 'rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-[#f87171]/15 text-[#fca5a5] border border-[#f87171]/40';
           el.trackerCountdownRow.classList.add('hidden');
           el.trackerPanelLiquidBar.classList.add('hidden');
           el.stopTrackingBtn.disabled = true;
         } else if (t.status === 'MATCH_ENDED') {
           el.trackerStatePill.textContent = 'MATCH ENDED — DISENGAGED';
-          el.trackerStatePill.className = 'rounded-md px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider bg-slate-700 text-slate-200 border border-slate-500';
+          el.trackerStatePill.className = 'rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-zinc-800 text-zinc-300 border border-white/[0.08]';
           el.trackerCountdownRow.classList.add('hidden');
           el.trackerPanelLiquidBar.classList.add('hidden');
           el.stopTrackingBtn.disabled = true;
         } else {
           el.trackerStatePill.textContent = 'STOPPED';
-          el.trackerStatePill.className = 'rounded-md px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider bg-slate-800 text-slate-300 border border-[#2c2e33]';
+          el.trackerStatePill.className = 'rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-[#16161b] text-zinc-400 border border-white/[0.08]';
           el.trackerCountdownRow.classList.add('hidden');
           el.trackerPanelLiquidBar.classList.add('hidden');
           el.stopTrackingBtn.disabled = true;
@@ -3998,8 +4981,8 @@
 
         if (msgs.length === 0 && !state.gemini.isLoading) {
           el.geminiChatMessages.innerHTML = `
-            <div class="text-xs text-slate-500 text-center py-6">
-              Tap <strong class="text-[#d4c2ff]">✨ Ask Gemini</strong> on any card or the mic icon to speak directly with S.H.A.K.U.N.I.
+            <div class="text-xs text-zinc-500 text-center py-6">
+              Tap <strong class="text-[#c7d2fe]">✨ Ask Gemini</strong> on any card or the mic icon to speak directly with S.H.A.K.U.N.I.
             </div>`;
           return;
         }
@@ -4013,11 +4996,11 @@
 
           const bubble = document.createElement('div');
           bubble.className = isUser
-            ? 'max-w-[88%] rounded-2xl rounded-br-sm bg-[#8f5fe8]/30 border border-[#8f5fe8]/50 px-3.5 py-2.5 text-xs sm:text-sm text-white break-words'
+            ? 'max-w-[88%] rounded-2xl rounded-br-sm bg-[#6366f1]/22 border border-[#818cf8]/35 px-3.5 py-2.5 text-xs sm:text-sm text-white break-words'
             : `max-w-[94%] rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs sm:text-sm break-words leading-relaxed ${
                 m.isError
-                  ? 'bg-[#fc424a]/15 border border-[#fc424a]/45 text-[#fc424a]'
-                  : 'bg-[#191c24] border border-[#2c2e33] text-slate-200'
+                  ? 'bg-[#f87171]/12 border border-[#f87171]/35 text-[#fca5a5]'
+                  : 'bg-[#16161b] border border-white/[0.07] text-zinc-200'
               }`;
 
           bubble.textContent = m.text;
@@ -4029,8 +5012,8 @@
           const loadingWrap = document.createElement('div');
           loadingWrap.className = 'flex justify-start';
           loadingWrap.innerHTML = `
-            <div class="rounded-2xl rounded-bl-sm bg-[#191c24] border border-[#2c2e33] px-3.5 py-2.5 text-xs text-[#d4c2ff] flex items-center gap-2">
-              <span class="h-2 w-2 rounded-full bg-[#8f5fe8] animate-ping"></span>
+            <div class="rounded-2xl rounded-bl-sm bg-[#16161b] border border-white/[0.07] px-3.5 py-2.5 text-xs text-[#c7d2fe] flex items-center gap-2">
+              <span class="h-2 w-2 rounded-full bg-[#818cf8] animate-ping"></span>
               <span>S.H.A.K.U.N.I. analyzing...</span>
             </div>`;
           el.geminiChatMessages.appendChild(loadingWrap);
@@ -4169,10 +5152,6 @@
               addLog(httpErrMsg, 'warn');
               if (retryable && i < GEMINI_FALLBACK_CHAIN.length - 1) {
                 const nextModel = GEMINI_FALLBACK_CHAIN[i + 1].model;
-                if (state.voice.isLiveCallActive && el.liveCallShakuniCaption) {
-                  el.liveCallShakuniCaption.textContent = `${httpErrMsg} — retrying ${nextModel}...`;
-                  el.liveCallShakuniCaption.className = 'text-xs sm:text-sm font-semibold text-[#ffab00] leading-snug break-words';
-                }
                 addLog(`Failing over from ${entry.model} to ${nextModel}...`, 'warn');
                 continue;
               }
@@ -4426,7 +5405,7 @@
         const enteredKey = el.modalGeminiKey.value.trim();
         if (!enteredKey) {
           el.geminiKeyTestResult.textContent = 'Enter a Gemini API Key above first.';
-          el.geminiKeyTestResult.className = 'mt-1.5 text-xs font-semibold leading-snug break-words text-[#fc424a]';
+          el.geminiKeyTestResult.className = 'mt-1.5 text-xs font-medium leading-snug break-words text-[#fca5a5]';
           el.geminiKeyTestResult.classList.remove('hidden');
           el.modalGeminiKey.focus();
           return;
@@ -4435,7 +5414,7 @@
         el.testGeminiKeyBtn.disabled = true;
         el.testGeminiKeyBtn.textContent = 'Testing...';
         el.geminiKeyTestResult.textContent = 'Connecting to gemini-3.5-flash-lite...';
-        el.geminiKeyTestResult.className = 'mt-1.5 text-xs font-semibold leading-snug break-words text-[#ffab00]';
+        el.geminiKeyTestResult.className = 'mt-1.5 text-xs font-medium leading-snug break-words text-[#e5a95c]';
         el.geminiKeyTestResult.classList.remove('hidden');
 
         const startedAt = performance.now();
@@ -4448,10 +5427,10 @@
           );
           const elapsedMs = Math.round(performance.now() - startedAt);
           el.geminiKeyTestResult.textContent = `✅ Connected (${elapsedMs}ms): ${text}`;
-          el.geminiKeyTestResult.className = 'mt-1.5 text-xs font-semibold leading-snug break-words text-[#00d25b]';
+          el.geminiKeyTestResult.className = 'mt-1.5 text-xs font-medium leading-snug break-words text-[#4ade80]';
         } catch (err) {
           el.geminiKeyTestResult.textContent = err?.message || String(err);
-          el.geminiKeyTestResult.className = 'mt-1.5 text-xs font-semibold leading-snug break-words text-[#fc424a]';
+          el.geminiKeyTestResult.className = 'mt-1.5 text-xs font-medium leading-snug break-words text-[#fca5a5]';
         } finally {
           el.testGeminiKeyBtn.disabled = false;
           el.testGeminiKeyBtn.textContent = 'Test Gemini Key';
@@ -4597,6 +5576,7 @@
       updateStatusUI();
       setHudState('standby');
       renderGeminiChat();
+      startHoloVisualizerLoop();
     })();
   </script>
 </body>
